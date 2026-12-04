@@ -14,6 +14,7 @@ import {
   IBMPlexSansArabic_700Bold,
 } from '@expo-google-fonts/ibm-plex-sans-arabic';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ToastHost } from '@/components/ui/Toast';
 import { colors, fonts } from '@/constants/theme';
 
 /*
@@ -69,6 +70,7 @@ export default function RootLayout() {
         <Stack.Screen name="booking" options={{ presentation: 'modal', headerShown: false }} />
         <Stack.Screen name="report/[id]" options={{ title: 'التقرير الطبي' }} />
       </Stack>
+      <ToastHost />
     </SafeAreaProvider>
   );
 }

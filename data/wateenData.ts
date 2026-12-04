@@ -22,6 +22,9 @@ import type {
 } from './types';
 import type { IconName } from '@/components/ui/Icon';
 
+/** عزل نص LTR (مثل 25-OH) داخل جملة عربية حتى لا ينعكس ترتيبه. */
+const L = (s: string) => `\u2066${s}\u2069`;
+
 /* ======================= الثوابت المالية والتشغيلية ======================= */
 
 export const PRICING = {
@@ -328,7 +331,7 @@ export const LAB_TESTS: LabTest[] = [
   },
   // ——— الفيتامينات والمعادن ———
   {
-    id: 'lab-vitd', group: 'vitamins', name: 'فيتامين د (25-OH)', en: 'Vitamin D 25-OH', price: 129, fasting: 0, tat: '6–12 ساعة', tatH: 12, pop: 99, badge: 'الأكثر طلباً',
+    id: 'lab-vitd', group: 'vitamins', name: `فيتامين د (${L('25-OH')})`, en: 'Vitamin D 25-OH', price: 129, fasting: 0, tat: '6–12 ساعة', tatH: 12, pop: 99, badge: 'الأكثر طلباً',
     tests: ['قياس مستوى فيتامين د 25-هيدروكسي في الدم'],
   },
   {
@@ -341,7 +344,7 @@ export const LAB_TESTS: LabTest[] = [
   },
   {
     id: 'lab-vitpack', group: 'vitamins', name: 'باقة الفيتامينات والمعادن', en: 'Vitamins & Minerals', price: 399, oldPrice: 520, fasting: 0, tat: '12–24 ساعة', tatH: 24, pop: 85, badge: 'وفّر 23%',
-    tests: ['فيتامين د 25-OH', 'فيتامين ب12', 'حمض الفوليك', 'مخزون الحديد Ferritin', 'الكالسيوم', 'المغنيسيوم', 'الزنك'],
+    tests: [`فيتامين د ${L('25-OH')}`, 'فيتامين ب12', 'حمض الفوليك', 'مخزون الحديد Ferritin', 'الكالسيوم', 'المغنيسيوم', 'الزنك'],
   },
   // ——— الكلى والكبد ———
   {
@@ -627,7 +630,7 @@ export const RESULT_FLAGS: Record<ResultFlag, { label: string; icon: IconName; b
 
 export const REPORTS: MedicalReport[] = [
   {
-    id: 'rep-vitd', title: 'فيتامين د (25-OH)', type: 'lab', date: '2026-11-27', by: 'مختبر شريك معتمد ISO 15189', status: 'low',
+    id: 'rep-vitd', title: `فيتامين د (${L('25-OH')})`, type: 'lab', date: '2026-11-27', by: 'مختبر شريك معتمد ISO 15189', status: 'low',
     rows: [{ name: 'فيتامين د 25-هيدروكسي', value: '18.4', unit: 'ng/mL', range: '30 – 100', flag: 'low' }],
     note: 'يوجد نقص في مستوى فيتامين د. يُنصح بمراجعة الطبيب لتحديد الجرعة التعويضية المناسبة، والتعرّض المعتدل لأشعة الشمس، وإعادة الفحص بعد 8–12 أسبوعاً من بدء العلاج.',
   },

@@ -15,6 +15,7 @@ export function normalizeArabic(input: string): string {
     .replace(/ى/g, 'ي')
     .replace(/[ً-ْٰ]/g, '') // التشكيل
     .replace(/ـ/g, '') // التطويل
+    .replace(/[\u200E\u200F\u2066-\u2069]/g, '') // محارف الاتجاه
     .replace(/\s+/g, ' ')
     .trim();
 }
