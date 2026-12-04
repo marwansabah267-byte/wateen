@@ -34,6 +34,8 @@ npm test                         # التسعير، تحقق الخادم، مس
 
 ## الخادم (Expo API Routes على EAS Hosting)
 
+النسخة المنشورة: https://wateen.expo.app (مشروع Expo: `@marwanabah267/wateen`).
+
 الخادم جزء من المشروع نفسه: `app/api/*+api.ts` (مسارات رفيعة) و`server/` (المنطق). يُنشر مع نسخة الويب إلى EAS Hosting.
 
 | المسار | الوظيفة |
@@ -64,14 +66,15 @@ SESSION_SECRET=$(openssl rand -hex 32) ALLOW_MEMORY_STORE=1 npm run serve
    ```bash
    npx eas-cli@latest login
    npx eas-cli@latest init
-   npx eas-cli@latest env:create --environment production --name TURSO_DATABASE_URL --value libsql://... --visibility secret
-   npx eas-cli@latest env:create --environment production --name TURSO_AUTH_TOKEN --value ... --visibility secret
-   npx eas-cli@latest env:create --environment production --name SESSION_SECRET --value "$(openssl rand -hex 32)" --visibility secret
-   npx eas-cli@latest env:create --environment production --name MOYASAR_SECRET_KEY --value sk_test_... --visibility secret
-   npx eas-cli@latest env:create --environment production --name MOYASAR_WEBHOOK_SECRET --value ... --visibility secret
+   npx eas-cli@latest env:create --environment production --name TURSO_DATABASE_URL --value libsql://... --visibility sensitive
+   npx eas-cli@latest env:create --environment production --name TURSO_AUTH_TOKEN --value ... --visibility sensitive
+   npx eas-cli@latest env:create --environment production --name SESSION_SECRET --value "$(openssl rand -hex 32)" --visibility sensitive
+   npx eas-cli@latest env:create --environment production --name MOYASAR_SECRET_KEY --value sk_test_... --visibility sensitive
+   npx eas-cli@latest env:create --environment production --name MOYASAR_WEBHOOK_SECRET --value ... --visibility sensitive
    npx eas-cli@latest env:create --environment production --name ALLOWED_RETURN_PREFIXES --value "wateen://,https://YOUR-SITE.expo.app/" --visibility plaintext
    ```
-3. **النشر:** `npm run deploy` (يصدّر الويب مع مسارات API ثم `eas deploy --prod`).
+3. **النشر:** `npm run deploy` (يصدّر الويب مع مسارات API ثم `eas deploy --prod --environment production`).
+   استخدم `sensitive` لا `secret` للمتغيرات: متغيرات `secret` لا تصل إلى EAS Hosting.
 4. **التطبيق:** ضع رابط النشر في `EXPO_PUBLIC_API_URL` (في `.env` محلياً، وفي `eas env:create` لنسخ البناء).
 
 ### ما الذي يحميه الخادم

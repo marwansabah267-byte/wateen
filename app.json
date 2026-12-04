@@ -14,7 +14,8 @@
         "NSCalendarsUsageDescription": "نضيف موعد زيارتك إلى تقويم جوالك مع تذكير قبل الموعد.",
         "NSCalendarsFullAccessUsageDescription": "نضيف موعد زيارتك إلى تقويم جوالك مع تذكير قبل الموعد.",
         "CFBundleDevelopmentRegion": "ar",
-        "CFBundleAllowMixedLocalizations": true
+        "CFBundleAllowMixedLocalizations": true,
+        "ExpoLocalization_forcesRTL": true
       }
     },
     "android": {
@@ -30,7 +31,11 @@
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION",
         "READ_CALENDAR",
-        "WRITE_CALENDAR"
+        "WRITE_CALENDAR",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.READ_CALENDAR",
+        "android.permission.WRITE_CALENDAR"
       ]
     },
     "web": {
@@ -68,13 +73,22 @@
     "scheme": "wateen",
     "extra": {
       "supportsRTL": true,
-      "forcesRTL": true
+      "forcesRTL": true,
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "4cb38cdd-bbf5-4802-b850-fb6528558209"
+      }
     },
     "locales": {
       "ar": "./locales/ar.json"
     },
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "owner": "marwanabah267"
   }
 }
