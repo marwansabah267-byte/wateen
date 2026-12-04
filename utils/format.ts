@@ -57,3 +57,13 @@ export function formatPhone(p: string): string {
   if (d.length !== 10) return d;
   return `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}`;
 }
+
+/** عدّ عربي سليم: 1 ← «عنصر واحد»، 2 ← «عنصران»، 3–10 ← «3 عناصر»، 11+ ← «11 عنصراً» */
+export function countLabel(n: number, one: string, two: string, few: string, many: string): string {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  if (n >= 3 && n <= 10) return `${n} ${few}`;
+  return `${n} ${many}`;
+}
+
+export const itemsCount = (n: number) => countLabel(n, 'عنصر واحد', 'عنصران', 'عناصر', 'عنصراً');

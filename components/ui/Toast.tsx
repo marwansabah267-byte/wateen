@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
-import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
+import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { colors, shadows } from '@/constants/theme';
@@ -20,7 +20,7 @@ const useToastStore = create<{ items: ToastItem[]; push: (m: string, t: ToastTyp
   drop: (id) => set({ items: get().items.filter((t) => t.id !== id) }),
 }));
 
-/** إشعار مؤقت أسفل الشاشة: toast('تمت الإضافة') */
+/** إشعار مؤقت أعلى الشاشة (لا يغطي الأشرطة السفلية العائمة): toast('تمت الإضافة') */
 export const toast = (message: string, type: ToastType = 'success') => useToastStore.getState().push(message, type);
 
 const STYLE: Record<ToastType, { bg: string; icon: IconName }> = {
@@ -37,17 +37,14 @@ function ToastRow({ item }: { item: ToastItem }) {
   }, [item.id, drop]);
   const s = STYLE[item.type];
   return (
-    <Animated.View
-      entering={FadeInDown.duration(250)}
-      exiting={FadeOutDown.duration(200)}
-      accessibilityLiveRegion="polite"
-      className="flex-row items-center gap-3 rounded-2xl px-4 py-3"
-      style={[{ backgroundColor: s.bg, maxWidth: 420 }, shadows.lift]}
-    >
-      <Icon name={s.icon} size={18} color={colors.white} />
-      <Text weight="medium" className="flex-1 text-sm text-white">
-        {item.message}
-      </Text>
+    <Animated.View entering={FadeInUp.duration(250)} exiting={FadeOutUp.duration(200)} accessibilityLiveRegion="polite" style={{ maxWidth: 420, alignSelf: 'stretch' }}>
+      {/* التنسيق على View عادي: أصناف NativeWind لا تُطبَّق على Animated.View */}
+      <View className="flex-row items-center gap-3 rounded-2xl px-4 py-3" style={[{ backgroundColor: s.bg }, shadows.lift]}>
+        <Icon name={s.icon} size={18} color={colors.white} />
+        <Text weight="medium" className="flex-1 text-sm text-white">
+          {item.message}
+        </Text>
+      </View>
     </Animated.View>
   );
 }
@@ -56,7 +53,7 @@ export function ToastHost() {
   const items = useToastStore((s) => s.items);
   const insets = useSafeAreaInsets();
   return (
-    <View pointerEvents="box-none" className="absolute inset-x-4 items-center gap-2" style={{ bottom: insets.bottom + 84 }}>
+    <View pointerEvents="box-none" className="absolute inset-x-4 items-center gap-2" style={{ top: insets.top + 10 }}>
       {items.map((t) => (
         <ToastRow key={t.id} item={t} />
       ))}
