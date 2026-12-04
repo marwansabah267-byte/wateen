@@ -86,7 +86,7 @@ export function IconButton({
   variant?: 'outline' | 'dark' | 'glass';
   size?: number;
 }) {
-  const box = variant === 'dark' ? 'bg-navy-900' : variant === 'glass' ? 'bg-white/10' : 'border border-slate-200 bg-white';
+  const box = variant === 'dark' ? 'bg-navy-900' : variant === 'glass' ? 'bg-white/10' : 'border border-slate-300 bg-white';
   const color = variant === 'outline' ? colors.navy[900] : colors.white;
   return (
     <Pressable

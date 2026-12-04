@@ -16,7 +16,8 @@ interface ToastItem {
 
 const useToastStore = create<{ items: ToastItem[]; push: (m: string, t: ToastType) => void; drop: (id: number) => void }>((set, get) => ({
   items: [],
-  push: (message, type) => set({ items: [...get().items.slice(-2), { id: Date.now() + Math.random(), message, type }] }),
+  // إشعار واحد ظاهر في كل مرة: الأحدث يحل محل السابق حتى لا تتكدّس فوق الرأس
+  push: (message, type) => set({ items: [{ id: Date.now() + Math.random(), message, type }] }),
   drop: (id) => set({ items: get().items.filter((t) => t.id !== id) }),
 }));
 
