@@ -32,5 +32,5 @@ export const CATALOG: Record<string, CatalogItem> = ${JSON.stringify(items, null
 
 export const CITIES: Record<string, string[]> = ${JSON.stringify(cities, null, 2)};
 `;
-writeFileSync(join(process.cwd(), 'supabase', 'functions', '_shared', 'catalog.ts'), out);
+writeFileSync(join(process.cwd(), 'server', 'catalog.ts'), out);
 console.log(`catalog: ${Object.keys(items).length} items, ${Object.keys(cities).length} cities`);

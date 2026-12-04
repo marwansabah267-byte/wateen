@@ -13,7 +13,7 @@ export interface MoyasarInvoice {
 }
 
 function authHeader(): string {
-  const key = Deno.env.get('MOYASAR_SECRET_KEY');
+  const key = process.env.MOYASAR_SECRET_KEY;
   if (!key) throw new Error('MOYASAR_SECRET_KEY is not set');
   // Basic auth: المفتاح السري اسماً للمستخدم وكلمة مرور فارغة
   return `Basic ${btoa(`${key}:`)}`;

@@ -1,6 +1,6 @@
 // تحقق الخادم من طلب الحجز. لا يثق بأي قيمة من العميل: الأسعار تُحسب من الكتالوج والمواعيد بتوقيت الرياض.
-import { CATALOG, CITIES, PRICING } from './catalog.ts';
-import { computeTotals, parseCoupon, type CouponCode, type ServerTotals } from './pricing.ts';
+import { CATALOG, CITIES, PRICING } from './catalog';
+import { computeTotals, parseCoupon, type CouponCode, type ServerTotals } from './pricing';
 
 export interface BookingInput {
   itemIds: string[];

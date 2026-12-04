@@ -1,5 +1,5 @@
 // منطق التسعير على الخادم — مطابق لـ utils/pricing.ts في التطبيق (يتحقق اختبار tests/pricing-parity من التطابق).
-import { CATALOG, PRICING } from './catalog.ts';
+import { CATALOG, PRICING } from './catalog';
 
 export type CouponCode = 'WATEEN15' | 'FIRST50';
 const round2 = (n: number) => Math.round(n * 100) / 100;

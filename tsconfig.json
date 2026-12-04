@@ -18,10 +18,7 @@
     "nativewind-env.d.ts"
   ],
   "exclude": [
-    "supabase/**",
-    "node_modules"
-  ],
-  "files": [
-    "supabase/functions/deno-shim.d.ts"
+    "node_modules",
+    "dist"
   ]
 }

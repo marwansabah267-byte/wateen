@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { backendEnabled } from '@/lib/supabase';
+import { backendEnabled } from '@/lib/backend';
 import { fetchMyBookings } from '@/services/api';
 import { useHistoryStore } from '@/store/historyStore';
 

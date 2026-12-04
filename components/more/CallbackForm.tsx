@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Text, ltr } from '@/components/ui/Text';
 import { colors } from '@/constants/theme';
 import { toast } from '@/components/ui/Toast';
-import { backendEnabled } from '@/lib/supabase';
+import { backendEnabled } from '@/lib/backend';
 import { requestCallback } from '@/services/api';
 import { digitsOnly } from '@/utils/arabic';
 import { formatPhone } from '@/utils/format';

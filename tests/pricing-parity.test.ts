@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ALL_ITEMS } from '../data/wateenData';
 import { bookingTotals } from '../utils/pricing';
-import { CATALOG } from '../supabase/functions/_shared/catalog.ts';
-import { computeTotals, type CouponCode } from '../supabase/functions/_shared/pricing.ts';
-import { safeEqual, toHalalas } from '../supabase/functions/_shared/moyasar.ts';
+import { CATALOG } from '../server/catalog';
+import { computeTotals, type CouponCode } from '../server/pricing';
+import { safeEqual, toHalalas } from '../server/moyasar';
 
 test('الكتالوج المولَّد مطابق لبيانات التطبيق (أعد npm run gen:catalog عند الاختلاف)', () => {
   assert.equal(Object.keys(CATALOG).length, ALL_ITEMS.length);

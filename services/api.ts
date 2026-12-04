@@ -1,7 +1,7 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
-import { FunctionsHttpError } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
+import { apiBase } from '@/lib/backend';
 import type { BookingRecord } from '@/store/historyStore';
 
 /** خطأ من الخادم برسالة عربية جاهزة للعرض، ومعه الحقل المسؤول إن وُجد */
@@ -11,31 +11,42 @@ export class ApiError extends Error {
   }
 }
 
-function client() {
-  if (!supabase) throw new ApiError('الخادم غير مُعدّ');
-  return supabase;
-}
+const OFFLINE = 'تعذّر الاتصال بالخادم، تحقق من الإنترنت وحاول مجدداً';
+const TOKEN_KEY = 'wateen.session.v1';
+let token: string | null = null;
 
-/** يضمن وجود جلسة (دخول مجهول للجهاز) قبل أي طلب */
-export async function ensureSession(): Promise<void> {
-  const sb = client();
-  const { data } = await sb.auth.getSession();
-  if (data.session) return;
-  const { error } = await sb.auth.signInAnonymously();
-  if (error) throw new ApiError('تعذّر الاتصال بالخادم، تحقق من الإنترنت وحاول مجدداً');
-}
-
-async function call<T>(name: string, body: object): Promise<T> {
-  await ensureSession();
-  const { data, error } = await client().functions.invoke<T>(name, { body });
-  if (error) {
-    if (error instanceof FunctionsHttpError) {
-      const payload = await (error.context as Response).json().catch(() => ({}));
-      throw new ApiError(payload.message ?? 'حدث خطأ غير متوقع', payload.field);
-    }
-    throw new ApiError('تعذّر الاتصال بالخادم، تحقق من الإنترنت وحاول مجدداً');
+async function raw(path: string, method: 'GET' | 'POST', body?: object, auth?: string) {
+  if (apiBase === null) throw new ApiError('الخادم غير مُعدّ');
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (auth) headers.Authorization = `Bearer ${auth}`;
+  try {
+    return await fetch(`${apiBase}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  } catch {
+    throw new ApiError(OFFLINE);
   }
-  return data as T;
+}
+
+/** هوية مجهولة لكل جهاز يصدرها الخادم وتُحفظ محلياً */
+export async function ensureSession(force = false): Promise<string> {
+  if (!force) {
+    token ??= await AsyncStorage.getItem(TOKEN_KEY);
+    if (token) return token;
+  }
+  const res = await raw('/api/session', 'POST');
+  if (!res.ok) throw new ApiError(OFFLINE);
+  const fresh = ((await res.json()) as { token: string }).token;
+  token = fresh;
+  await AsyncStorage.setItem(TOKEN_KEY, fresh);
+  return fresh;
+}
+
+async function call<T>(path: string, method: 'GET' | 'POST', body?: object): Promise<T> {
+  let res = await raw(path, method, body, await ensureSession());
+  // رمز قديم (مثلاً بعد تغيير SESSION_SECRET): نطلب هوية جديدة مرة واحدة
+  if (res.status === 401) res = await raw(path, method, body, await ensureSession(true));
+  const payload = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(payload.message ?? 'حدث خطأ غير متوقع', payload.field);
+  return payload as T;
 }
 
 export type RemoteBooking = BookingRecord & { paymentStatus: 'unpaid' | 'paid' | 'failed' | 'pay_on_visit'; status: string };
@@ -43,11 +54,14 @@ export type RemoteBooking = BookingRecord & { paymentStatus: 'unpaid' | 'paid' |
 export const paymentReturnUrl = () => Linking.createURL('payment-result');
 
 export function createBooking(payload: object) {
-  return call<{ booking: RemoteBooking; paymentUrl: string | null }>('create-booking', { ...payload, returnUrl: paymentReturnUrl() });
+  return call<{ booking: RemoteBooking; paymentUrl: string | null }>('/api/bookings', 'POST', {
+    ...payload,
+    returnUrl: paymentReturnUrl(),
+  });
 }
 
 export function verifyPayment(bookingId: string) {
-  return call<{ booking: RemoteBooking }>('verify-payment', { bookingId });
+  return call<{ booking: RemoteBooking }>(`/api/bookings/${encodeURIComponent(bookingId)}/verify`, 'POST');
 }
 
 /**
@@ -60,50 +74,10 @@ export async function payAndVerify(bookingId: string, paymentUrl: string): Promi
 }
 
 export async function requestCallback(v: { name: string; phone: string; preferred: string; topic?: string }) {
-  await ensureSession();
-  const { error } = await client().from('callback_requests').insert({ name: v.name, phone: v.phone, preferred: v.preferred, topic: v.topic || null });
-  if (error) throw new ApiError('تعذّر إرسال الطلب، حاول مجدداً');
+  await call('/api/callback', 'POST', v);
 }
 
-const METHOD_LABEL: Record<string, string> = { mada: 'مدى', apple: 'Apple Pay', card: 'بطاقة ائتمانية', cash: 'الدفع عند الزيارة' };
-
-// صف جدول bookings ← BookingRecord (نفس تحويل الخادم في _shared/http.ts)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function rowToRecord(r: any): BookingRecord {
-  const paid = r.payment_status === 'paid';
-  return {
-    id: r.id,
-    itemIds: r.item_ids,
-    itemNames: r.item_names,
-    date: r.visit_date,
-    hour: r.visit_hour,
-    timeLabel: r.time_label,
-    express: r.express,
-    city: r.city,
-    district: r.district,
-    street: r.street,
-    patientName: r.patient_name,
-    phone: r.patient_phone,
-    payment: r.payment_method,
-    paymentLabel: r.payment_method === 'cash' ? METHOD_LABEL.cash : `${METHOD_LABEL[r.payment_method]} — ${paid ? 'تم الدفع' : 'بانتظار الدفع'}`,
-    coupon: r.coupon,
-    subtotal: Number(r.subtotal),
-    collectionFee: Number(r.collection_fee),
-    expressFee: Number(r.express_fee),
-    discount: Number(r.discount),
-    vat: Number(r.vat),
-    total: Number(r.total),
-    fastingHours: r.fasting_hours,
-    createdAt: r.created_at,
-    paymentStatus: r.payment_status,
-    synced: true,
-  };
-}
-
-/** حجوزات المستخدم من الخادم (RLS يقصرها على حجوزاته). المُلغاة لا تُعرض. */
+/** حجوزات هذا الجهاز من الخادم (دون المُلغاة) */
 export async function fetchMyBookings(): Promise<BookingRecord[]> {
-  await ensureSession();
-  const { data, error } = await client().from('bookings').select('*').neq('status', 'cancelled').order('created_at', { ascending: false }).limit(20);
-  if (error) throw new ApiError('تعذّر تحميل الحجوزات');
-  return (data ?? []).map(rowToRecord);
+  return (await call<{ bookings: BookingRecord[] }>('/api/bookings', 'GET')).bookings;
 }

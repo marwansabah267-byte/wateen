@@ -45,5 +45,3 @@ phase*.png
 
 # أسرار
 .env
-supabase/functions/.env
-supabase/.temp/

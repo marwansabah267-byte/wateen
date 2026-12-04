@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ValidationError, newReference, planBooking, riyadhNow, safeReturnUrl } from '../supabase/functions/_shared/validate.ts';
+import { ValidationError, newReference, planBooking, riyadhNow, safeReturnUrl } from '../server/validate';
 
 // 2026-12-04 05:00 UTC = 08:00 بتوقيت الرياض
 const NOW = new Date('2026-12-04T05:00:00Z');

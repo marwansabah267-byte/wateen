@@ -15,9 +15,8 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Catalog is up to date
-        run: npm run gen:catalog && git diff --exit-code supabase/functions/_shared/catalog.ts
+        run: npm run gen:catalog && git diff --exit-code server/catalog.ts
       - run: npx tsc --noEmit
-      - run: npm run typecheck:functions
       - run: npx expo lint
       - run: npm test
       - name: Export bundles

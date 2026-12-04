@@ -13,7 +13,7 @@ import {
   validateSchedule,
   type FieldErrors,
 } from '@/utils/validation';
-import { backendEnabled } from '@/lib/supabase';
+import { backendEnabled } from '@/lib/backend';
 import { ApiError, createBooking, payAndVerify, type RemoteBooking } from '@/services/api';
 import { useHistoryStore, type BookingRecord } from './historyStore';
 import { useCartStore } from './cartStore';
