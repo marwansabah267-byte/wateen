@@ -1,8 +1,8 @@
 import '../global.css';
 
 import { useEffect } from 'react';
-import { DevSettings, I18nManager, Platform } from 'react-native';
-import { Stack } from 'expo-router';
+import { DevSettings, I18nManager, Platform, View } from 'react-native';
+import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import {
@@ -14,8 +14,10 @@ import {
   IBMPlexSansArabic_700Bold,
 } from '@expo-google-fonts/ibm-plex-sans-arabic';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { IconButton } from '@/components/ui/Button';
 import { ToastHost } from '@/components/ui/Toast';
 import { colors, fonts } from '@/constants/theme';
+import { useRemoteSync } from '@/hooks/useRemoteSync';
 
 /*
  * فرض اتجاه RTL على مستوى التطبيق.
@@ -33,6 +35,7 @@ if (Platform.OS !== 'web') {
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
+  useRemoteSync();
   const [loaded, error] = useFonts({
     IBMPlexSansArabic_300Light,
     IBMPlexSansArabic_400Regular,
@@ -68,7 +71,23 @@ export default function RootLayout() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="booking" options={{ presentation: 'modal', headerShown: false }} />
-        <Stack.Screen name="report/[id]" options={{ title: 'التقرير الطبي' }} />
+        <Stack.Screen
+          name="report/[id]"
+          options={{
+            title: 'التقرير الطبي',
+            // على الويب لا يُعكس سهم الرجوع تلقائياً مع RTL، فنعرض سهماً يشير لليمين
+            ...(Platform.OS === 'web'
+              ? {
+                  headerLeft: () => (
+                    <View style={{ marginHorizontal: 12 }}>
+                      <IconButton icon="arrow-right" label="رجوع" onPress={() => (router.canGoBack() ? router.back() : router.replace('/health'))} size={36} />
+                    </View>
+                  ),
+                }
+              : null),
+          }}
+        />
+        <Stack.Screen name="payment-result" options={{ headerShown: false, animation: 'none' }} />
       </Stack>
       <ToastHost />
     </SafeAreaProvider>

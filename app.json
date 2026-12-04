@@ -61,7 +61,8 @@
         }
       ],
       "expo-localization",
-      "expo-image"
+      "expo-image",
+      "expo-web-browser"
     ],
     "scheme": "wateen",
     "extra": {

@@ -1,0 +1,24 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Catalog is up to date
+        run: npm run gen:catalog && git diff --exit-code supabase/functions/_shared/catalog.ts
+      - run: npx tsc --noEmit
+      - run: npm run typecheck:functions
+      - run: npx expo lint
+      - run: npm test
+      - name: Export bundles
+        run: npx expo export --platform android --platform web --output-dir dist

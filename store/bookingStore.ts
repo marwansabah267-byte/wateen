@@ -13,6 +13,8 @@ import {
   validateSchedule,
   type FieldErrors,
 } from '@/utils/validation';
+import { backendEnabled } from '@/lib/supabase';
+import { ApiError, createBooking, payAndVerify, type RemoteBooking } from '@/services/api';
 import { useHistoryStore, type BookingRecord } from './historyStore';
 import { useCartStore } from './cartStore';
 
@@ -59,6 +61,10 @@ interface BookingState extends BookingDraft {
   submitting: boolean;
   /** آخر حجز مؤكد (لشاشة التأكيد) */
   confirmed: BookingRecord | null;
+  /** رسالة آخر فشل في الإرسال (للعرض) */
+  submitError: string | null;
+  /** حجز أُنشئ على الخادم وينتظر الدفع (لإعادة المحاولة دون تكرار الحجز) */
+  pendingRemote: { id: string; paymentUrl: string } | null;
 
   start: (opts?: { itemIds?: string[]; category?: CategoryId; city?: string }) => void;
   set: <K extends keyof BookingDraft>(key: K, value: BookingDraft[K]) => void;
@@ -121,6 +127,8 @@ export const useBookingStore = create<BookingState>()((set, get) => ({
   errors: {},
   submitting: false,
   confirmed: null,
+  submitError: null,
+  pendingRemote: null,
 
   start: (opts = {}) => {
     const saved = useHistoryStore.getState().patient;
@@ -139,7 +147,7 @@ export const useBookingStore = create<BookingState>()((set, get) => ({
       draft.city = opts.city;
       draft.district = '';
     }
-    set({ ...draft, errors: {}, submitting: false, confirmed: null });
+    set({ ...draft, errors: {}, submitting: false, confirmed: null, submitError: null, pendingRemote: null });
   },
 
   set: (key, value) => set({ [key]: value } as Partial<BookingState>),
@@ -231,10 +239,11 @@ export const useBookingStore = create<BookingState>()((set, get) => ({
 
   back: () => {
     const s = get();
-    if (s.step > 1) set({ step: (s.step - 1) as BookingStep, errors: {} });
+    // أي تعديل بعد إنشاء حجز ينتظر الدفع يتطلب حجزاً جديداً بالبيانات المعدّلة
+    if (s.step > 1) set({ step: (s.step - 1) as BookingStep, errors: {}, pendingRemote: null });
   },
 
-  goTo: (step) => set({ step, errors: {} }),
+  goTo: (step) => set({ step, errors: {}, pendingRemote: null }),
 
   submit: async () => {
     const s = get();
@@ -246,36 +255,12 @@ export const useBookingStore = create<BookingState>()((set, get) => ({
         return null;
       }
     }
-    set({ submitting: true });
-    await new Promise((r) => setTimeout(r, 1300)); // محاكاة بوابة الدفع
-
-    const t = bookingTotals(s.itemIds, { express: s.express, coupon: s.coupon });
-    const date = s.express ? isoDate(new Date()) : s.date;
-    const record: BookingRecord = {
-      id: generateReference(),
-      itemIds: [...s.itemIds],
-      itemNames: t.items.map((i) => i.name),
-      date,
-      hour: s.express ? null : s.hour,
-      timeLabel: timeLabelOf(s),
-      express: s.express,
-      city: s.city,
-      district: s.district,
-      street: s.street + (s.building ? `، ${s.building}` : ''),
-      patientName: s.name.trim(),
-      phone: s.phone,
-      payment: s.payment,
-      paymentLabel: PAYMENT_METHODS.find((p) => p.id === s.payment)?.paidLabel ?? '',
-      coupon: s.coupon,
-      subtotal: t.subtotal,
-      collectionFee: t.collectionFee,
-      expressFee: t.expressFee,
-      discount: t.discount,
-      vat: t.vat,
-      total: t.total,
-      fastingHours: maxFastingHours(s.itemIds),
-      createdAt: new Date().toISOString(),
-    };
+    set({ submitting: true, submitError: null });
+    const record = backendEnabled ? await submitRemote(s, set, get) : await submitLocal(s);
+    if (!record) {
+      set({ submitting: false });
+      return null;
+    }
 
     const history = useHistoryStore.getState();
     history.addBooking(record);
@@ -285,12 +270,119 @@ export const useBookingStore = create<BookingState>()((set, get) => ({
     const cart = useCartStore.getState();
     if (s.itemIds.every((id) => cart.ids.includes(id))) cart.removeMany(s.itemIds);
 
-    set({ submitting: false, confirmed: record });
+    set({ submitting: false, confirmed: record, pendingRemote: null });
     return record;
   },
 
-  reset: () => set({ ...emptyDraft(), errors: {}, submitting: false }),
+  reset: () => set({ ...emptyDraft(), errors: {}, submitting: false, submitError: null, pendingRemote: null }),
 }));
+
+type Setter = (p: Partial<BookingState>) => void;
+type Getter = () => BookingState;
+
+/** الوضع المحلي التجريبي: محاكاة الدفع وحفظ الحجز على الجهاز فقط */
+async function submitLocal(s: BookingState): Promise<BookingRecord> {
+  await new Promise((r) => setTimeout(r, 1300));
+  const t = bookingTotals(s.itemIds, { express: s.express, coupon: s.coupon });
+  return {
+    id: generateReference(),
+    itemIds: [...s.itemIds],
+    itemNames: t.items.map((i) => i.name),
+    date: s.express ? isoDate(new Date()) : s.date,
+    hour: s.express ? null : s.hour,
+    timeLabel: timeLabelOf(s),
+    express: s.express,
+    city: s.city,
+    district: s.district,
+    street: s.street + (s.building ? `، ${s.building}` : ''),
+    patientName: s.name.trim(),
+    phone: s.phone,
+    payment: s.payment,
+    paymentLabel: PAYMENT_METHODS.find((p) => p.id === s.payment)?.paidLabel ?? '',
+    coupon: s.coupon,
+    subtotal: t.subtotal,
+    collectionFee: t.collectionFee,
+    expressFee: t.expressFee,
+    discount: t.discount,
+    vat: t.vat,
+    total: t.total,
+    fastingHours: maxFastingHours(s.itemIds),
+    createdAt: new Date().toISOString(),
+  };
+}
+
+const FIELD_STEP: Record<string, BookingStep> = {
+  items: 1,
+  city: 2,
+  district: 2,
+  street: 2,
+  date: 3,
+  time: 3,
+  name: 4,
+  phone: 4,
+  age: 4,
+  gender: 4,
+  nationalId: 4,
+  coupon: 5,
+  payment: 5,
+};
+
+/** وضع الخادم: الخادم يتحقق ويسعّر وينشئ فاتورة Moyasar، ثم نتحقق من الدفع بعد العودة */
+async function submitRemote(s: BookingState, set: Setter, get: Getter): Promise<BookingRecord | null> {
+  try {
+    let pending = get().pendingRemote;
+    let booking: RemoteBooking | null = null;
+    if (!pending) {
+      const res = await createBooking({
+        itemIds: s.itemIds,
+        express: s.express,
+        date: s.date,
+        hour: s.hour,
+        city: s.city,
+        district: s.district,
+        street: s.street,
+        building: s.building,
+        addressType: s.addressType,
+        accessNote: s.accessNote,
+        gps: s.gps,
+        name: s.name.trim(),
+        phone: s.phone,
+        age: Number(s.age),
+        gender: s.gender,
+        nationalId: s.nationalId,
+        medicalNotes: s.medicalNotes,
+        sameGender: s.sameGender,
+        payment: s.payment,
+        coupon: s.coupon,
+      });
+      booking = res.booking;
+      if (res.paymentUrl) {
+        pending = { id: booking.id, paymentUrl: res.paymentUrl };
+        set({ pendingRemote: pending });
+      }
+    }
+    if (pending) {
+      booking = await payAndVerify(pending.id, pending.paymentUrl);
+      if (booking.paymentStatus === 'failed') {
+        set({ pendingRemote: null, submitError: 'لم تنجح عملية الدفع. تحقق من البطاقة أو اختر طريقة أخرى ثم أعد المحاولة.' });
+        return null;
+      }
+      if (booking.paymentStatus !== 'paid') {
+        set({ submitError: 'لم يكتمل الدفع بعد. اضغط «تأكيد الحجز» لإكمال الدفع.' });
+        return null;
+      }
+    }
+    return booking;
+  } catch (e) {
+    const err = e instanceof ApiError ? e : new ApiError('حدث خطأ غير متوقع، حاول مجدداً');
+    const step = err.field ? FIELD_STEP[err.field] : undefined;
+    set({
+      submitError: err.message,
+      ...(step && err.field ? { step, errors: { [err.field]: err.message }, pendingRemote: null } : {}),
+    });
+    return null;
+  }
+}
 
 /** الملخص المالي الحي للحجز الحالي */
 export function useBookingTotals() {

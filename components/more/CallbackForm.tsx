@@ -5,6 +5,9 @@ import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Text, ltr } from '@/components/ui/Text';
 import { colors } from '@/constants/theme';
+import { toast } from '@/components/ui/Toast';
+import { backendEnabled } from '@/lib/supabase';
+import { requestCallback } from '@/services/api';
 import { digitsOnly } from '@/utils/arabic';
 import { formatPhone } from '@/utils/format';
 import { validatePhone, type FieldErrors } from '@/utils/validation';
@@ -30,10 +33,18 @@ export function CallbackForm() {
     setErrors(e);
     if (Object.keys(e).length) return;
     setSending(true);
-    setTimeout(() => {
-      setSending(false);
-      setDone(`CB-${Math.floor(10000 + Math.random() * 89999)}`);
-    }, 900);
+    const ticket = `CB-${Math.floor(10000 + Math.random() * 89999)}`;
+    if (!backendEnabled) {
+      setTimeout(() => {
+        setSending(false);
+        setDone(ticket);
+      }, 900);
+      return;
+    }
+    requestCallback({ name: name.trim(), phone, preferred: when, topic: topic.trim() })
+      .then(() => setDone(ticket))
+      .catch((err: Error) => toast(err.message, 'info'))
+      .finally(() => setSending(false));
   };
 
   if (done) {

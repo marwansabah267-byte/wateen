@@ -66,7 +66,7 @@ export default function BookingScreen() {
       return;
     }
     const rec = await submit();
-    if (!rec) toast('يرجى مراجعة البيانات المطلوبة', 'info');
+    if (!rec) toast(useBookingStore.getState().submitError ?? 'يرجى مراجعة البيانات المطلوبة', 'info');
   };
 
   const Step = STEPS[step];

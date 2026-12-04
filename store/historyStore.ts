@@ -34,6 +34,10 @@ export interface BookingRecord {
   total: number;
   fastingHours: number;
   createdAt: string; // ISO
+  /** حالة الدفع من الخادم (غائبة في الوضع المحلي) */
+  paymentStatus?: 'unpaid' | 'paid' | 'failed' | 'pay_on_visit';
+  /** محفوظ على الخادم */
+  synced?: boolean;
 }
 
 const MAX_HISTORY = 20;
@@ -44,6 +48,8 @@ interface HistoryState {
   addBooking: (b: BookingRecord) => void;
   removeBooking: (id: string) => void;
   savePatient: (p: SavedPatient) => void;
+  /** دمج الحجوزات القادمة من الخادم (الخادم هو المرجع عند التعارض) */
+  mergeRemote: (list: BookingRecord[]) => void;
   clearAll: () => void;
 }
 
@@ -56,6 +62,12 @@ export const useHistoryStore = create<HistoryState>()(
       addBooking: (b) => set({ bookings: [b, ...get().bookings.filter((x) => x.id !== b.id)].slice(0, MAX_HISTORY) }),
       removeBooking: (id) => set({ bookings: get().bookings.filter((x) => x.id !== id) }),
       savePatient: (p) => set({ patient: p }),
+      mergeRemote: (list) => {
+        const ids = new Set(list.map((b) => b.id));
+        const merged = [...list, ...get().bookings.filter((b) => !ids.has(b.id))];
+        merged.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        set({ bookings: merged.slice(0, MAX_HISTORY) });
+      },
       clearAll: () => set({ bookings: [], patient: null }),
     }),
     { name: STORAGE_KEYS.history, storage: persistStorage, version: 1 },

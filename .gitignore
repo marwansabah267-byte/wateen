@@ -42,3 +42,8 @@ yarn-error.*
 
 # review screenshots
 phase*.png
+
+# أسرار
+.env
+supabase/functions/.env
+supabase/.temp/

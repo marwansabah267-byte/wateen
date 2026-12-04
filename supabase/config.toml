@@ -1,0 +1,17 @@
+# إعدادات Supabase المحلية (supabase start / supabase functions serve)
+project_id = "wateen"
+
+[auth]
+enabled = true
+# الدخول المجهول: يمنح كل جهاز هوية حتى تعمل سياسات RLS قبل إضافة الدخول برقم الجوال
+enable_anonymous_sign_ins = true
+
+[functions.create-booking]
+verify_jwt = true
+
+[functions.verify-payment]
+verify_jwt = true
+
+# Moyasar لا يرسل JWT من Supabase؛ التحقق داخل الدالة بالرمز السري ثم بإعادة جلب الفاتورة من Moyasar
+[functions.moyasar-webhook]
+verify_jwt = false
