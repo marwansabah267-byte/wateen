@@ -1,25 +1,77 @@
 {
   "expo": {
-    "name": "wateen",
+    "name": "وتين",
     "slug": "wateen",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "health.wateen.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "نستخدم موقعك لتحديد عنوان الزيارة المنزلية بدقة.",
+        "NSCalendarsUsageDescription": "نضيف موعد زيارتك إلى تقويم جوالك مع تذكير قبل الموعد.",
+        "NSCalendarsFullAccessUsageDescription": "نضيف موعد زيارتك إلى تقويم جوالك مع تذكير قبل الموعد.",
+        "CFBundleDevelopmentRegion": "ar",
+        "CFBundleAllowMixedLocalizations": true
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0F172A",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "health.wateen.app",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "READ_CALENDAR",
+        "WRITE_CALENDAR"
+      ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#0F172A"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "نستخدم موقعك لتحديد عنوان الزيارة المنزلية بدقة."
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "نضيف موعد زيارتك إلى تقويم جوالك مع تذكير قبل الموعد."
+        }
+      ],
+      "expo-localization"
+    ],
+    "scheme": "wateen",
+    "extra": {
+      "supportsRTL": true,
+      "forcesRTL": true
+    },
+    "locales": {
+      "ar": "./locales/ar.json"
+    },
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }

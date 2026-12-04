@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "وتين",
+    "NSLocationWhenInUseUsageDescription": "نستخدم موقعك لتحديد عنوان الزيارة المنزلية بدقة.",
+    "NSCalendarsUsageDescription": "نضيف موعد زيارتك إلى تقويم جوالك مع تذكير قبل الموعد."
+  }
+}

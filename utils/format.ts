@@ -1,0 +1,59 @@
+/** تنسيق الأرقام والعملات والتواريخ بأرقام إنجليزية وتسميات عربية. */
+
+export const round2 = (n: number) => Math.round(n * 100) / 100;
+
+export function fmt(n: number): string {
+  const v = round2(n);
+  const isInt = Number.isInteger(v);
+  const [intPart, dec] = v.toFixed(isInt ? 0 : 2).split('.');
+  const withCommas = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return dec ? `${withCommas}.${dec}` : withCommas;
+}
+
+/** مبلغ بالريال: "1,299 ر.س" */
+export const sar = (n: number) => `${fmt(n)} ر.س`;
+
+export const pad = (n: number) => String(n).padStart(2, '0');
+
+/** YYYY-MM-DD بالتوقيت المحلي */
+export const isoDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+export function parseIsoDate(iso: string): Date {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+const WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const WEEKDAYS_SHORT = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+export const weekdayName = (d: Date) => WEEKDAYS[d.getDay()];
+export const weekdayShort = (d: Date) => WEEKDAYS_SHORT[d.getDay()];
+export const monthName = (d: Date) => MONTHS[d.getMonth()];
+
+/** "الخميس 4 ديسمبر" */
+export function prettyDate(iso: string): string {
+  if (!iso) return '';
+  const d = parseIsoDate(iso);
+  return `${weekdayName(d)} ${d.getDate()} ${monthName(d)}`;
+}
+
+/** "4 ديسمبر 2026" */
+export function longDate(d: Date): string {
+  return `${d.getDate()} ${monthName(d)} ${d.getFullYear()}`;
+}
+
+/** 6 → "06:00 ص"، 14 → "02:00 م" */
+export function hour12(h: number): string {
+  return `${pad(((h + 11) % 12) + 1)}:00 ${h < 12 ? 'ص' : 'م'}`;
+}
+
+/** نافذة الساعة: "07:00 ص – 08:00 ص" */
+export const slotLabel = (h: number) => `${hour12(h)} – ${hour12(h + 1)}`;
+
+/** صيغة عرض رقم الجوال: 05X XXX XXXX */
+export function formatPhone(p: string): string {
+  const d = p.replace(/\D/g, '');
+  if (d.length !== 10) return d;
+  return `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}`;
+}
