@@ -5,8 +5,8 @@ export type CouponCode = 'WATEEN15' | 'FIRST50';
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export function couponDiscount(code: CouponCode | null, subtotal: number): number {
-  if (code === 'WATEEN15') return Math.min(150, round2(subtotal * 0.15));
-  if (code === 'FIRST50') return subtotal >= 200 ? 50 : 0;
+  if (code === 'WATEEN15') return Math.min(PRICING.COUPON_PCT_CAP, Math.round(subtotal * PRICING.COUPON_PCT));
+  if (code === 'FIRST50') return subtotal >= PRICING.COUPON_FLAT_MIN ? PRICING.COUPON_FLAT : 0;
   return 0;
 }
 
@@ -14,7 +14,7 @@ export function parseCoupon(raw: unknown, subtotal: number): { ok: true; code: C
   if (raw === null || raw === undefined || raw === '') return { ok: true, code: null };
   const code = String(raw).trim().toUpperCase();
   if (code === 'WATEEN15') return { ok: true, code };
-  if (code === 'FIRST50') return subtotal >= 200 ? { ok: true, code } : { ok: false, error: 'كود FIRST50 يتطلب طلباً بقيمة 200 ر.س على الأقل' };
+  if (code === 'FIRST50') return subtotal >= PRICING.COUPON_FLAT_MIN ? { ok: true, code } : { ok: false, error: `كود FIRST50 يتطلب طلباً بقيمة ${PRICING.COUPON_FLAT_MIN.toLocaleString('en-US')} د.ع على الأقل` };
   return { ok: false, error: 'كود الخصم غير صالح أو منتهي الصلاحية' };
 }
 

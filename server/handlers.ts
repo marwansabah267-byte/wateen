@@ -90,7 +90,7 @@ export async function createBooking(req: Request, d: Deps) {
 
   let plan;
   try {
-    plan = planBooking(await req.json(), d.now());
+    plan = planBooking(await req.json(), d.now(), { allowOnline: d.env('ONLINE_PAYMENTS') === '1' });
   } catch (e) {
     if (e instanceof ValidationError) return json({ error: 'validation', field: e.field, message: e.message }, 422);
     return json({ error: 'bad_request', message: 'طلب غير صالح' }, 400);
@@ -242,7 +242,7 @@ export async function requestCallback(req: Request, d: Deps) {
   const phone = typeof b?.phone === 'string' ? b.phone : '';
   const topic = typeof b?.topic === 'string' ? b.topic.trim().slice(0, 300) : '';
   if (name.length < 2 || name.length > 80) return json({ error: 'validation', field: 'name', message: 'أدخل اسمك' }, 422);
-  if (!/^05\d{8}$/.test(phone)) return json({ error: 'validation', field: 'phone', message: 'رقم الجوال غير صحيح' }, 422);
+  if (!/^07\d{9}$/.test(phone)) return json({ error: 'validation', field: 'phone', message: 'رقم الجوال غير صحيح' }, 422);
   if (!['now', 'morning', 'evening'].includes(b?.preferred)) return json({ error: 'bad_request', message: 'طلب غير صالح' }, 400);
   await d.store.insertCallback({ userId, name, phone, preferred: b.preferred, topic: topic || null });
   return json({ ok: true }, 201);

@@ -36,14 +36,14 @@ export function LicenseCard() {
             منشأة مرخّصة من وزارة الصحة
           </Text>
           <Text className="text-xs text-white/70">
-            {LICENSE.activity} · {LICENSE.validUntil}
+            {[LICENSE.activity, LICENSE.validUntil].filter(Boolean).join(' · ')}
           </Text>
         </View>
       </View>
       <View className="mt-3 border-t border-white/10">
-        <Row icon="badge-check" label="رقم ترخيص وزارة الصحة" value={ltr(LICENSE.moh)} />
-        <Row icon="briefcase" label="السجل التجاري" value={ltr(LICENSE.cr)} />
-        <Row icon="receipt-text" label="الرقم الضريبي" value={ltr(LICENSE.vat)} />
+        {!!LICENSE.moh && <Row icon="badge-check" label="رقم ترخيص وزارة الصحة" value={ltr(LICENSE.moh)} />}
+        {!!LICENSE.cr && <Row icon="briefcase" label="السجل التجاري" value={ltr(LICENSE.cr)} />}
+        {!!LICENSE.vat && <Row icon="receipt-text" label="الرقم الضريبي" value={ltr(LICENSE.vat)} />}
         <Row icon="lock-keyhole" label="تشفير البيانات" value={ltr('AES-256 · TLS 1.3')} />
         <Row icon="map-pin" label="نطاق الخدمة" value={LICENSE.cities} />
       </View>

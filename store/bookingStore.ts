@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
-import { CITIES_BY_NAME, PAYMENT_METHODS } from '@/data/wateenData';
+import { CITIES_BY_NAME, PAYMENT_METHODS, PRICING } from '@/data/wateenData';
 import type { CategoryId, PaymentMethod } from '@/data/types';
 import { bookingTotals, maxFastingHours, validateCoupon, type CouponCode } from '@/utils/pricing';
-import { isoDate, prettyDate, slotLabel } from '@/utils/format';
+import { isoDate, prettyDate, sar, slotLabel } from '@/utils/format';
 import { generateReference } from '@/utils/reference';
 import {
   hasErrors,
@@ -77,7 +77,7 @@ interface BookingState extends BookingDraft {
   toggleExpress: () => void;
   applyCoupon: () => { ok: boolean; message: string };
   removeCoupon: () => void;
-  /** يزيل FIRST50 تلقائياً إذا نزل المجموع عن 200 ر.س */
+  /** يزيل FIRST50 تلقائياً إذا نزل المجموع عن الحد الأدنى */
   revalidateCoupon: () => void;
   clearError: (key: string) => void;
   validateStep: (step?: BookingStep) => boolean;
@@ -114,7 +114,7 @@ const emptyDraft = (): BookingDraft => ({
   consent: false,
   couponInput: '',
   coupon: null,
-  payment: 'mada',
+  payment: 'cash',
   terms: false,
 });
 
@@ -198,7 +198,7 @@ export const useBookingStore = create<BookingState>()((set, get) => ({
     if (res.ok) {
       set({ coupon: res.code, couponInput: res.code });
       get().clearError('coupon');
-      return { ok: true, message: res.code === 'WATEEN15' ? 'تم تطبيق خصم 15%' : 'تم تطبيق خصم 50 ر.س' };
+      return { ok: true, message: res.code === 'WATEEN15' ? 'تم تطبيق خصم 15%' : `تم تطبيق خصم ${sar(PRICING.COUPON_FLAT)}` };
     }
     set({ errors: { ...get().errors, coupon: res.error } });
     return { ok: false, message: res.error };

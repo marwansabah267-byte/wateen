@@ -132,7 +132,7 @@ export default function TrackingScreen() {
           </View>
           <View className="mt-3 flex-row items-center gap-2 rounded-xl bg-mint-50 px-3 py-2">
             <Icon name="badge-check" size={14} color={colors.mint[700]} />
-            <Text className="flex-1 text-[11px] text-mint-700">مصنّفة لدى الهيئة السعودية للتخصصات الصحية</Text>
+            <Text className="flex-1 text-[11px] text-mint-700">مرخّصة لدى وزارة الصحة العراقية</Text>
             <Text weight="semibold" className="text-[11px] text-mint-700" accessibilityLabel={`رقم التصنيف ${p.license}`}>
               {ltr(p.license)}
             </Text>

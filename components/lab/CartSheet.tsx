@@ -105,7 +105,7 @@ export function CartSheet({ visible, onClose }: { visible: boolean; onClose: () 
                 value={!totals.count ? '—' : totals.collectionFee ? sar(totals.collectionFee) : 'مجاناً'}
                 accent={totals.count > 0 && !totals.collectionFee}
               />
-              <Row label="ضريبة القيمة المضافة 15%" value={sar(totals.vat)} />
+              {totals.vat > 0 && <Row label="الضريبة" value={sar(totals.vat)} />}
               <View className="border-t border-slate-100 pt-3">
                 <Row label="الإجمالي" value={sar(totals.total)} strong />
               </View>

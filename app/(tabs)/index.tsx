@@ -110,7 +110,7 @@ export default function HomeScreen() {
         <View className="mx-5 mt-6 flex-row items-start gap-2 rounded-2xl bg-red-50 p-3.5">
           <Icon name="triangle-alert" size={16} color={colors.red[600]} style={{ marginTop: 2 }} />
           <Text className="flex-1 text-xs leading-5 text-red-600">
-            في الحالات الطارئة المهددة للحياة اتصل فوراً بالإسعاف على 997. بيانات الترخيص والأسعار والممارسين في هذا النموذج توضيحية.
+            في الحالات الطارئة المهددة للحياة اتصل فوراً بالإسعاف على 122. بيانات الترخيص والأسعار والممارسين في هذا النموذج توضيحية.
           </Text>
         </View>
       </ScrollView>

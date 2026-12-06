@@ -6,7 +6,7 @@ import { PRICING } from '@/data/wateenData';
 import { sar } from '@/utils/format';
 import type { LabTotals } from '@/utils/pricing';
 
-/** شريط التقدّم نحو السحب المنزلي المجاني (199 ر.س) */
+/** شريط التقدّم نحو السحب المنزلي المجاني  */
 export function FreeCollectionProgress({ totals, compact }: { totals: LabTotals; compact?: boolean }) {
   const done = totals.count > 0 && totals.remainingForFree === 0;
   const msg = !totals.count

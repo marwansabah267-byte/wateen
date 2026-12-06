@@ -4,12 +4,12 @@ import { normalizeArabic } from './arabic';
 
 /** أسماء إنجليزية شائعة يعيدها عكس الترميز الجغرافي */
 const CITY_ALIASES: Record<string, string[]> = {
-  'الرياض': ['riyadh'],
-  'جدة': ['jeddah', 'jiddah'],
-  'الدمام': ['dammam'],
-  'الخبر': ['khobar', 'al khobar'],
-  'مكة المكرمة': ['makkah', 'mecca', 'مكه'],
-  'المدينة المنورة': ['madinah', 'medina', 'المدينه'],
+  'بغداد': ['baghdad'],
+  'البصرة': ['basra', 'basrah', 'البصره'],
+  'أربيل': ['erbil', 'arbil', 'hawler', 'اربيل', 'هەولێر'],
+  'النجف': ['najaf', 'an najaf'],
+  'كربلاء': ['karbala', 'kerbala', 'كربلا'],
+  'الموصل': ['mosul', 'al mawsil'],
 };
 
 export interface GpsResult {

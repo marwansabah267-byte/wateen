@@ -27,7 +27,7 @@ export function BookingFooter({ onNext, onOpenSummary }: { onNext: () => void; o
       >
         <Icon name="receipt-text" size={18} color={count ? colors.mint[600] : colors.slate[400]} />
         <Text className="flex-1 text-[13px] text-slate-500">
-          {count ? `${itemsCount(count)} · شامل الضريبة` : 'لم تختر أي خدمة بعد'}
+          {count ? `${itemsCount(count)} · الإجمالي النهائي` : 'لم تختر أي خدمة بعد'}
         </Text>
         <Text weight="bold" className="text-base">
           {sar(t.total)}

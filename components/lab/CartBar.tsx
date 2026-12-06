@@ -30,7 +30,7 @@ export function CartBar({ onOpen }: { onOpen: () => void }) {
           )}
         </View>
         <View className="flex-1">
-          <Text className="text-[11px] text-slate-300">{empty ? 'حاسبة الطلب' : 'الإجمالي شامل الضريبة والسحب'}</Text>
+          <Text className="text-[11px] text-slate-300">{empty ? 'حاسبة الطلب' : 'الإجمالي شامل رسوم السحب'}</Text>
           <Text weight="bold" className="text-lg leading-7 text-white">
             {empty ? 'أضف تحاليل لحساب التكلفة' : sar(totals.total)}
           </Text>

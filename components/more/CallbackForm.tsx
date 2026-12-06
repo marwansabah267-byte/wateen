@@ -92,10 +92,10 @@ export function CallbackForm() {
           value={phone}
           error={!!errors.phone}
           onChangeText={(v) => {
-            setPhone(digitsOnly(v, 10));
+            setPhone(digitsOnly(v, 11));
             setErrors(({ phone: _p, ...r }) => r);
           }}
-          placeholder="05XXXXXXXX"
+          placeholder="07XXXXXXXXX"
           keyboardType="phone-pad"
           accessibilityLabel="رقم الجوال لطلب الاتصال"
           maxLength={14}

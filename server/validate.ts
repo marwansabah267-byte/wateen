@@ -1,4 +1,4 @@
-// تحقق الخادم من طلب الحجز. لا يثق بأي قيمة من العميل: الأسعار تُحسب من الكتالوج والمواعيد بتوقيت الرياض.
+// تحقق الخادم من طلب الحجز. لا يثق بأي قيمة من العميل: الأسعار تُحسب من الكتالوج والمواعيد بتوقيت بغداد (UTC+3).
 import { CATALOG, CITIES, PRICING } from './catalog';
 import { computeTotals, parseCoupon, type CouponCode, type ServerTotals } from './pricing';
 
@@ -33,10 +33,10 @@ export interface Planned {
   timeLabel: string;
 }
 
-const RIYADH_OFFSET_MS = 3 * 3600_000; // المملكة بلا توقيت صيفي (UTC+3)
+const RIYADH_OFFSET_MS = 3 * 3600_000; // العراق بلا توقيت صيفي (UTC+3)
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** التاريخ والساعة الحاليان بتوقيت الرياض */
+/** التاريخ والساعة الحاليان بتوقيت بغداد (UTC+3) */
 export function riyadhNow(now = new Date()) {
   const r = new Date(now.getTime() + RIYADH_OFFSET_MS);
   return { date: `${r.getUTCFullYear()}-${pad(r.getUTCMonth() + 1)}-${pad(r.getUTCDate())}`, hour: r.getUTCHours(), ms: r.getTime() };
@@ -52,7 +52,7 @@ export class ValidationError extends Error {
 }
 
 /** يحوّل الجسم الخام إلى طلب سليم أو يرمي ValidationError برسالة عربية */
-export function planBooking(raw: unknown, now = new Date()): Planned {
+export function planBooking(raw: unknown, now = new Date(), opts: { allowOnline?: boolean } = {}): Planned {
   const b = (raw ?? {}) as Record<string, unknown>;
   const fail = (field: string, msg: string): never => {
     throw new ValidationError(field, msg);
@@ -97,18 +97,20 @@ export function planBooking(raw: unknown, now = new Date()): Planned {
   // المريض
   const name = str(b.name, 80);
   if (name.split(/\s+/).filter(Boolean).length < 2 || name.length < 5) fail('name', 'أدخل الاسم الثنائي على الأقل');
-  const phone = str(b.phone, 10);
-  if (!/^05\d{8}$/.test(phone)) fail('phone', 'رقم الجوال يجب أن يبدأ بـ 05 ويتكوّن من 10 أرقام');
+  const phone = str(b.phone, 11);
+  if (!/^07\d{9}$/.test(phone)) fail('phone', 'رقم الجوال يجب أن يبدأ بـ 07 ويتكوّن من 11 رقماً');
   const age = typeof b.age === 'number' ? b.age : Number(b.age);
   if (!Number.isInteger(age) || age < 0 || age > 120) fail('age', 'أدخل عمراً صحيحاً بين 0 و120');
   const maxAge = Math.min(...itemIds.map((id) => CATALOG[id].maxAge ?? Infinity));
   if (age > maxAge) fail('age', `زيارة طبيب الأطفال مخصصة لعمر ${maxAge} سنة فأقل`);
   const gender = b.gender === 'm' || b.gender === 'f' ? b.gender : fail('gender', 'حدّد الجنس');
-  const nationalId = str(b.nationalId, 10);
-  if (nationalId && !/^[12]\d{9}$/.test(nationalId)) fail('nationalId', 'رقم الهوية/الإقامة يتكوّن من 10 أرقام ويبدأ بـ 1 أو 2');
+  const nationalId = str(b.nationalId, 14);
+  if (nationalId && !/^\d{8,14}$/.test(nationalId)) fail('nationalId', 'رقم البطاقة الوطنية يتكوّن من 8 إلى 14 رقماً');
 
   // الدفع والخصم
-  const payment = (['mada', 'apple', 'card', 'cash'] as const).find((p) => p === b.payment) ?? fail('payment', 'اختر طريقة الدفع');
+  // الدفع عند الزيارة افتراضياً؛ الدفع الإلكتروني يُفعَّل فقط بالمتغير ONLINE_PAYMENTS=1 (بوابة تدعم الدينار)
+  const methods = opts.allowOnline ? (['mada', 'apple', 'card', 'cash'] as const) : (['cash'] as const);
+  const payment = methods.find((p) => p === b.payment) ?? fail('payment', opts.allowOnline ? 'اختر طريقة الدفع' : 'الدفع متاح نقداً عند الزيارة فقط');
   const subtotal = itemIds.reduce((s, id) => s + CATALOG[id].price, 0);
   const coupon = parseCoupon(b.coupon, subtotal);
   if (!coupon.ok) fail('coupon', coupon.error);

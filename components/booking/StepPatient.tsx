@@ -77,8 +77,8 @@ export function StepPatient() {
             ltrInput
             value={s.phone}
             error={!!s.errors.phone}
-            onChangeText={(v) => update('phone', digitsOnly(v, 10))}
-            placeholder="05XXXXXXXX"
+            onChangeText={(v) => update('phone', digitsOnly(v, 11))}
+            placeholder="07XXXXXXXXX"
             keyboardType="phone-pad"
             accessibilityLabel="رقم الجوال"
             autoComplete="tel"
@@ -129,16 +129,16 @@ export function StepPatient() {
           </View>
         )}
 
-        <Field label="رقم الهوية / الإقامة" optional error={s.errors.nationalId} hint="يُطلب للمطالبات التأمينية ونتائج المختبر الرسمية">
+        <Field label="رقم البطاقة الوطنية" optional error={s.errors.nationalId} hint="يُطلب للمطالبات التأمينية ونتائج المختبر الرسمية">
           <Input
             icon="badge-check"
             ltrInput
             value={s.nationalId}
             error={!!s.errors.nationalId}
-            onChangeText={(v) => update('nationalId', digitsOnly(v, 10))}
+            onChangeText={(v) => update('nationalId', digitsOnly(v, 14))}
             placeholder="1XXXXXXXXX"
             keyboardType="number-pad"
-            accessibilityLabel="رقم الهوية أو الإقامة"
+            accessibilityLabel="رقم البطاقة الوطنية"
             maxLength={14}
           />
         </Field>

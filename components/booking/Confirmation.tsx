@@ -127,7 +127,7 @@ export function Confirmation({ b }: { b: BookingRecord }) {
           </View>
           <PriceLines t={b} coupon={b.coupon} labOnly={labOnly} />
           <Text className="mt-3 text-center text-[10px] leading-4 text-slate-400">
-            وتين للرعاية الصحية المنزلية · الرقم الضريبي {ltr(LICENSE.vat)}
+            وتين للرعاية الصحية المنزلية{LICENSE.vat ? ` · الرقم الضريبي ${ltr(LICENSE.vat)}` : ''}
           </Text>
         </View>
 

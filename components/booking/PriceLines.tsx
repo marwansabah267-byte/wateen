@@ -34,7 +34,9 @@ export function PriceLines({ t, coupon, labOnly }: { t: PriceBreakdown; coupon?:
       {labOnly && <Row label="رسوم السحب المنزلي" value={t.collectionFee ? sar(t.collectionFee) : 'مجاناً'} tone={t.collectionFee ? 'default' : 'mint'} />}
       {t.expressFee > 0 && <Row label="رسوم الزيارة العاجلة" value={sar(t.expressFee)} />}
       {t.discount > 0 && <Row label={coupon ? `خصم الكوبون ${ltr(coupon)}` : 'الخصم'} value={`− ${sar(t.discount)}`} tone="mint" />}
-      <Row label={`ضريبة القيمة المضافة (${ltr(`${PRICING.VAT_RATE * 100}%`)})`} value={sar(t.vat)} tone="muted" />
+      {PRICING.VAT_RATE > 0 && (
+        <Row label={`ضريبة القيمة المضافة (${ltr(`${PRICING.VAT_RATE * 100}%`)})`} value={sar(t.vat)} tone="muted" />
+      )}
       <View className="my-1 h-px bg-slate-200" />
       <Row label="الإجمالي" value={sar(t.total)} strong />
     </View>

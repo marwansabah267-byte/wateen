@@ -5,7 +5,7 @@ import { Icon, type IconName } from '@/components/ui/Icon';
 import { Text, ltr } from '@/components/ui/Text';
 import { toast } from '@/components/ui/Toast';
 import { colors } from '@/constants/theme';
-import { COUPONS, PAYMENT_METHODS } from '@/data/wateenData';
+import { CONTACT, COUPONS, PAYMENT_METHODS } from '@/data/wateenData';
 import { describeSchedule, useBookingStore, useBookingTotals, type BookingStep } from '@/store/bookingStore';
 import { formatPhone, sar } from '@/utils/format';
 import { CheckRow, FieldError, Input, OptionCard, Section, StepTitle } from './Form';
@@ -159,7 +159,7 @@ export function StepPayment() {
           <Text className="flex-1 text-[11px] text-slate-500">
             {s.payment === 'cash'
               ? 'تدفع للممارس عند الزيارة نقداً أو عبر جهاز نقاط البيع.'
-              : 'دفع آمن ومشفّر عبر بوابة معتمدة من البنك المركزي السعودي (محاكاة في هذا الإصدار).'}
+              : 'دفع آمن ومشفّر عبر بوابة دفع معتمدة.'}
           </Text>
         </View>
       </Section>
@@ -178,7 +178,7 @@ export function StepPayment() {
       >
         <Text className="text-[13px] leading-6">
           أوافق على <Text weight="semibold" className="text-[13px] text-brand-600">الشروط والأحكام</Text> وسياسة الإلغاء، وأقرّ بأن الخدمة
-          ليست بديلاً عن الطوارئ (اتصل بـ {ltr('997')} في الحالات الطارئة).
+          ليست بديلاً عن الطوارئ (اتصل بـ {ltr(CONTACT.emergency || '122')} في الحالات الطارئة).
         </Text>
       </CheckRow>
     </View>

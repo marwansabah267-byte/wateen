@@ -5,8 +5,8 @@ import { issueSession } from '../server/auth';
 import * as H from '../server/handlers';
 import { MemoryStore } from '../server/store';
 
-const NOW = new Date('2026-12-04T05:00:00Z'); // 08:00 بتوقيت الرياض
-const ENV: Record<string, string> = { SLOT_CAPACITY: '1', MOYASAR_WEBHOOK_SECRET: 'whsec', ALLOWED_RETURN_PREFIXES: 'wateen://' };
+const NOW = new Date('2026-12-04T05:00:00Z'); // 08:00 بتوقيت بغداد
+const ENV: Record<string, string> = { SLOT_CAPACITY: '1', MOYASAR_WEBHOOK_SECRET: 'whsec', ALLOWED_RETURN_PREFIXES: 'wateen://', ONLINE_PAYMENTS: '1' };
 
 function deps(invoice: { status: string; amount?: number } = { status: 'initiated' }) {
   const store = new MemoryStore();
@@ -29,12 +29,12 @@ const body = (payment: string, hour = 9) => ({
   express: false,
   date: '2026-12-05',
   hour,
-  city: 'الرياض',
-  district: 'النرجس',
-  street: 'شارع أنس بن مالك',
+  city: 'بغداد',
+  district: 'المنصور',
+  street: 'شارع 14 رمضان',
   addressType: 'home',
   name: 'علي الشهري',
-  phone: '0551234567',
+  phone: '07701234567',
   age: 35,
   gender: 'm',
   sameGender: false,
@@ -116,7 +116,7 @@ test('طلب اتصال: تحقق من الحقول', async () => {
   const { d, store } = deps();
   const { token } = await issueSession();
   const url = 'http://localhost/api/callback';
-  assert.equal((await H.requestCallback(req(token, { name: 'س', phone: '0551234567', preferred: 'now' }, url), d)).status, 422);
-  assert.equal((await H.requestCallback(req(token, { name: 'سارة', phone: '0551234567', preferred: 'now' }, url), d)).status, 201);
+  assert.equal((await H.requestCallback(req(token, { name: 'س', phone: '07701234567', preferred: 'now' }, url), d)).status, 422);
+  assert.equal((await H.requestCallback(req(token, { name: 'سارة', phone: '07701234567', preferred: 'now' }, url), d)).status, 201);
   assert.equal(store.callbacks.length, 1);
 });

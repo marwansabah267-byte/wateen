@@ -7,7 +7,8 @@ import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { toast } from '@/components/ui/Toast';
 import { colors, fonts } from '@/constants/theme';
-import { LAB_GROUPS, LAB_HIGHLIGHTS, LAB_SORTS, type LabSort } from '@/data/wateenData';
+import { LAB_GROUPS, LAB_HIGHLIGHTS, LAB_SORTS, PRICING, type LabSort } from '@/data/wateenData';
+import { sar } from '@/utils/format';
 import type { LabGroupId } from '@/data/types';
 import { useCartStore } from '@/store/cartStore';
 import { filterLabTests, labGroupCount, resultsLabel } from '@/utils/lab';
@@ -54,7 +55,7 @@ export function LabCatalog() {
           ابنِ باقة تحاليلك واعرف السعر فوراً
         </Text>
         <Text className="mt-1 text-[13px] leading-6 text-slate-600">
-          تحسب الحاسبة الإجمالي شاملاً ضريبة القيمة المضافة ورسوم سحب العينة. السحب المنزلي مجاني للطلبات من 199 ر.س فأكثر.
+          تحسب الحاسبة الإجمالي شاملاً رسوم سحب العينة. السحب المنزلي مجاني للطلبات من {sar(PRICING.LAB_FREE_THRESHOLD)} فأكثر.
         </Text>
       </View>
 

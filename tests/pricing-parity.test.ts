@@ -28,9 +28,9 @@ test('حساب الخادم = حساب التطبيق لـ 3000 طلب عشوا�
 });
 
 test('حالات معروفة من الاختبار اليدوي', () => {
-  assert.equal(computeTotals(['lab-vitd', 'lab-cbc', 'lab-lipid'], false, 'WATEEN15').total, 300.09);
-  assert.equal(computeTotals(['doc-peds'], false, 'FIRST50').total, 458.85);
-  assert.equal(computeTotals(['lab-vitd'], false, null).collectionFee, 79);
+  assert.equal(computeTotals(['lab-vitd', 'lab-cbc', 'lab-lipid'], false, 'WATEEN15').total, 91800); // 108,000 − 15% = 91,800 د.ع
+  assert.equal(computeTotals(['doc-peds'], false, 'FIRST50').total, 139000); // 157,000 − 18,000
+  assert.equal(computeTotals(['lab-vitd'], false, null).collectionFee, 28000);
 });
 
 test('التحويل إلى هللة دون أخطاء الفاصلة العائمة', () => {

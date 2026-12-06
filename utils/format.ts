@@ -10,8 +10,16 @@ export function fmt(n: number): string {
   return dec ? `${withCommas}.${dec}` : withCommas;
 }
 
-/** مبلغ بالريال: "1,299 ر.س" */
-export const sar = (n: number) => `${fmt(n)} ر.س`;
+/** رمز العملة الحالي (يُحدَّث من لوحة الإدارة عبر data/catalog) */
+let currencySymbol = 'د.ع';
+export const setCurrencySymbol = (s: string) => {
+  if (s) currencySymbol = s;
+};
+
+/** مبلغ بالعملة: "140,000 د.ع" */
+export const money = (n: number) => `${fmt(n)} ${currencySymbol}`;
+/** @deprecated اسم قديم — استخدم money */
+export const sar = money;
 
 export const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -51,11 +59,11 @@ export function hour12(h: number): string {
 /** نافذة الساعة: "07:00 ص – 08:00 ص" */
 export const slotLabel = (h: number) => `${hour12(h)} – ${hour12(h + 1)}`;
 
-/** صيغة عرض رقم الجوال: 05X XXX XXXX */
+/** صيغة عرض رقم الجوال العراقي: 07XX XXX XXXX */
 export function formatPhone(p: string): string {
   const d = p.replace(/\D/g, '');
-  if (d.length !== 10) return d;
-  return `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}`;
+  if (d.length !== 11) return d;
+  return `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}`;
 }
 
 /** عدّ عربي سليم: 1 ← «عنصر واحد»، 2 ← «عنصران»، 3–10 ← «3 عناصر»، 11+ ← «11 عنصراً» */

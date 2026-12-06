@@ -1,6 +1,6 @@
 import { ITEMS_BY_ID, PRICING } from '@/data/wateenData';
 import type { BookableItem } from '@/data/types';
-import { round2 } from './format';
+import { money, round2 } from './format';
 
 const items = (ids: string[]): BookableItem[] => ids.map((id) => ITEMS_BY_ID[id]).filter(Boolean);
 
@@ -57,8 +57,8 @@ export function labTotals(ids: string[]): LabTotals {
 export type CouponCode = 'WATEEN15' | 'FIRST50';
 
 export function couponDiscount(code: CouponCode | null, subtotal: number): number {
-  if (code === 'WATEEN15') return Math.min(150, round2(subtotal * 0.15));
-  if (code === 'FIRST50') return subtotal >= 200 ? 50 : 0;
+  if (code === 'WATEEN15') return Math.min(PRICING.COUPON_PCT_CAP, Math.round(subtotal * PRICING.COUPON_PCT));
+  if (code === 'FIRST50') return subtotal >= PRICING.COUPON_FLAT_MIN ? PRICING.COUPON_FLAT : 0;
   return 0;
 }
 
@@ -68,9 +68,9 @@ export function validateCoupon(raw: string, subtotal: number): { ok: true; code:
   if (!code) return { ok: false, error: 'أدخل كود الخصم' };
   if (code === 'WATEEN15') return { ok: true, code };
   if (code === 'FIRST50') {
-    return subtotal >= 200
+    return subtotal >= PRICING.COUPON_FLAT_MIN
       ? { ok: true, code }
-      : { ok: false, error: 'كود FIRST50 يتطلب طلباً بقيمة 200 ر.س على الأقل' };
+      : { ok: false, error: `كود FIRST50 يتطلب طلباً بقيمة ${money(PRICING.COUPON_FLAT_MIN)} على الأقل` };
   }
   return { ok: false, error: 'كود الخصم غير صالح أو منتهي الصلاحية' };
 }
@@ -89,7 +89,7 @@ export interface BookingTotals {
 }
 
 /**
- * رسوم السحب المنزلي تُطبّق فقط إذا كان الطلب تحاليل مختبر بالكامل وأقل من 199 ر.س
+ * رسوم السحب المنزلي تُطبّق فقط إذا كان الطلب تحاليل مختبر بالكامل وأقل من حدّ السحب المجاني
  * (عند وجود زيارة طبيب/تمريض مع التحاليل يُسحب خلال الزيارة نفسها دون رسوم).
  */
 export function bookingTotals(ids: string[], opts: { express: boolean; coupon: CouponCode | null }): BookingTotals {

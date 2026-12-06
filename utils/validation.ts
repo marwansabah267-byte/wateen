@@ -3,11 +3,13 @@ import { slotState } from './schedule';
 
 export type FieldErrors = Record<string, string>;
 
-export const PHONE_PATTERN = /^05\d{8}$/;
-export const NATIONAL_ID_PATTERN = /^[12]\d{9}$/;
+/** رقم جوال عراقي: 07XXXXXXXXX (11 رقماً) */
+export const PHONE_PATTERN = /^07\d{9}$/;
+/** رقم البطاقة الوطنية العراقية (مرن: 8–14 رقماً) */
+export const NATIONAL_ID_PATTERN = /^\d{8,14}$/;
 
 export const validatePhone = (p: string) =>
-  PHONE_PATTERN.test(p.trim()) ? null : 'رقم الجوال يجب أن يبدأ بـ 05 ويتكوّن من 10 أرقام';
+  PHONE_PATTERN.test(p.trim()) ? null : 'رقم الجوال يجب أن يبدأ بـ 07 ويتكوّن من 11 رقماً';
 
 export interface LocationInput {
   city: string;
@@ -69,7 +71,7 @@ export function validatePatient(v: PatientInput, itemIds: string[]): FieldErrors
   }
 
   if (!v.gender) e.gender = 'حدّد الجنس';
-  if (v.nationalId && !NATIONAL_ID_PATTERN.test(v.nationalId)) e.nationalId = 'رقم الهوية/الإقامة يتكوّن من 10 أرقام ويبدأ بـ 1 أو 2';
+  if (v.nationalId && !NATIONAL_ID_PATTERN.test(v.nationalId)) e.nationalId = 'رقم البطاقة الوطنية يتكوّن من 8 إلى 14 رقماً';
   if (!v.consent) e.consent = 'يلزم الموافقة على معالجة البيانات للمتابعة';
   return e;
 }
