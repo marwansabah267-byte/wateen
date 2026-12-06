@@ -1,17 +1,20 @@
-import { Tabs } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Icon, type IconName } from '@/components/ui/Icon';
-import { colors, fonts } from '@/constants/theme';
+import { Tabs } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Icon, type IconName } from "@/components/ui/Icon";
+import { colors, fonts } from "@/constants/theme";
+import { useCatalogVersion, useT } from "@/data/remote";
 
-const TABS: { name: string; title: string; icon: IconName }[] = [
-  { name: 'index', title: 'الرئيسية', icon: 'house' },
-  { name: 'services', title: 'الخدمات', icon: 'stethoscope' },
-  { name: 'tracking', title: 'التتبّع', icon: 'navigation' },
-  { name: 'health', title: 'ملفي الصحي', icon: 'folder-heart' },
-  { name: 'more', title: 'المزيد', icon: 'menu' },
+const TABS: { name: string; textKey: string; icon: IconName }[] = [
+  { name: "index", textKey: "tab.home", icon: "house" },
+  { name: "services", textKey: "tab.services", icon: "stethoscope" },
+  { name: "tracking", textKey: "tab.tracking", icon: "navigation" },
+  { name: "health", textKey: "tab.health", icon: "folder-heart" },
+  { name: "more", textKey: "tab.more", icon: "menu" },
 ];
 
 export default function TabsLayout() {
+  useCatalogVersion();
+  const t = useT();
   const insets = useSafeAreaInsets();
   const bottom = Math.max(insets.bottom, 8);
   return (
@@ -20,7 +23,13 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.navy[900],
         tabBarInactiveTintColor: colors.slate[400],
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 20, marginTop: 0, paddingBottom: 2 },
+        tabBarLabelStyle: {
+          fontFamily: fonts.medium,
+          fontSize: 11,
+          lineHeight: 20,
+          marginTop: 0,
+          paddingBottom: 2,
+        },
         tabBarStyle: {
           borderTopColor: colors.slate[200],
           backgroundColor: colors.white,
@@ -30,13 +39,20 @@ export default function TabsLayout() {
         },
       }}
     >
-      {TABS.map((t) => (
+      {TABS.map((tab) => (
         <Tabs.Screen
-          key={t.name}
-          name={t.name}
+          key={tab.name}
+          name={tab.name}
           options={{
-            title: t.title,
-            tabBarIcon: ({ color, focused }) => <Icon name={t.icon} color={color} size={22} strokeWidth={focused ? 2.2 : 1.8} />,
+            title: t(tab.textKey),
+            tabBarIcon: ({ color, focused }) => (
+              <Icon
+                name={tab.icon}
+                color={color}
+                size={22}
+                strokeWidth={focused ? 2.2 : 1.8}
+              />
+            ),
           }}
         />
       ))}

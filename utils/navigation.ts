@@ -17,6 +17,10 @@ export function openServices(cat: CategoryId) {
 }
 
 export async function callNumber(phone: string = CONTACT.phone) {
+  if (!phone) {
+    toast('لم يُضف رقم التواصل بعد', 'info');
+    return;
+  }
   const url = `tel:${phone}`;
   try {
     await Linking.openURL(url);

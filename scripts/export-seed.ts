@@ -3,8 +3,11 @@
 import { writeFileSync } from 'node:fs';
 import * as D from '../data/wateenData';
 import { CONTENT_KEYS } from '../data/remote';
+import { THEME_DEFAULTS } from '../constants/palette';
+import { HOME_SECTIONS, TEXT_GROUPS } from '../constants/texts';
 
 const out = process.argv[2] ?? 'seed.json';
+const siteOut = process.argv[3];
 const content = Object.fromEntries(CONTENT_KEYS.map((k) => [k, (D as unknown as Record<string, unknown>)[k]]));
 const data = {
   services: D.SERVICES.map((s, i) => ({ ...s, order: i, active: true })),
@@ -17,3 +20,25 @@ const data = {
 };
 writeFileSync(out, JSON.stringify(data, null, 1));
 console.log(out, Object.fromEntries(Object.entries(data).map(([k, v]) => [k, Array.isArray(v) ? v.length : Object.keys(v).length])));
+
+// القيم الافتراضية للوحة الإدارة (المظهر، الوسائط، الأقسام، النصوص) — مطابقة لما يستخدمه التطبيق
+if (siteOut) {
+  const site = {
+    theme: THEME_DEFAULTS,
+    themeLabels: {
+      primary: 'اللون الأساسي (الأزرار والروابط)',
+      secondary: 'اللون الثانوي (التأكيد والنجاح)',
+      dark: 'اللون الداكن (العناوين والخلفيات الداكنة)',
+      background: 'لون الخلفية الفاتحة',
+    },
+    media: { logo: '', cover: '' },
+    mediaLabels: { logo: 'الشعار (يظهر أعلى الرئيسية)', cover: 'صورة البانر الرئيسي' },
+    homeSections: HOME_SECTIONS.map((s) => ({ key: s.key, label: s.label, visible: true })),
+    textGroups: TEXT_GROUPS.map((g) => ({
+      title: g.title,
+      fields: g.fields.map((f) => (f.multiline ? [f.key, f.label, f.value, true] : [f.key, f.label, f.value])),
+    })),
+  };
+  writeFileSync(siteOut, JSON.stringify(site, null, 2) + '\n');
+  console.log(siteOut, `${site.textGroups.flatMap((g) => g.fields).length} texts, ${site.homeSections.length} sections`);
+}

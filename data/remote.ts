@@ -9,6 +9,9 @@ import { create } from 'zustand';
 import * as D from './wateenData';
 import type { Category, CategoryId, City, FaqItem, LabTest, Service } from './types';
 import { setCurrencySymbol } from '@/utils/format';
+import { applyPalette } from '@/constants/theme';
+import { buildPalette, type Palette } from '@/constants/palette';
+import { TEXT_DEFAULTS } from '@/constants/texts';
 
 const isDev = typeof __DEV__ !== 'undefined' && __DEV__;
 
@@ -40,17 +43,30 @@ interface CatalogState {
   texts: Record<string, string>;
   site: SiteSettings;
   appName: string;
+  palette: Palette;
 }
 
-export const useCatalog = create<CatalogState>(() => ({ version: 0, source: 'bundled', texts: {}, site: {}, appName: 'وتين' }));
+export const useCatalog = create<CatalogState>(() => ({ version: 0, source: 'bundled', texts: {}, site: {}, appName: 'وتين', palette: buildPalette({}) }));
 
 /** اشترك في رقم الإصدار حتى يعاد رسم المكوّن عند وصول بيانات جديدة */
 export const useCatalogVersion = () => useCatalog((s) => s.version);
 
-/** نص قابل للتعديل من لوحة الإدارة مع نص افتراضي */
-export function useText(key: string, fallback: string): string {
-  const v = useCatalog((s) => s.texts[key]);
-  return typeof v === 'string' && v.trim() ? v : fallback;
+/** نص قابل للتعديل من لوحة الإدارة؛ الفارغ يعود للنص الافتراضي في constants/texts.ts */
+export const textOf = (texts: Record<string, string>, key: string, fallback?: string) => {
+  const v = texts[key];
+  return typeof v === 'string' && v.trim() ? v : (fallback ?? TEXT_DEFAULTS[key] ?? '');
+};
+
+/** يعيد دالة t(المفتاح) مرتبطة بآخر نصوص من لوحة الإدارة */
+export function useT() {
+  const texts = useCatalog((s) => s.texts);
+  return (key: string, fallback?: string) => textOf(texts, key, fallback);
+}
+
+/** صورة من تبويب الوسائط (رابط https أو data:image) أو undefined */
+export function useMedia(key: string): string | undefined {
+  const v = useCatalog((s) => s.site.media?.[key]);
+  return typeof v === 'string' && /^(https:\/\/|data:image\/)/.test(v.trim()) ? v.trim() : undefined;
 }
 
 /* ============================ النسخة الافتراضية ============================ */
@@ -267,11 +283,14 @@ export function applySnapshot(snap: RemoteSnapshot, source: CatalogState['source
 
     const texts = Object.fromEntries(Object.entries((snap.texts ?? {}) as Rec).filter(([, v]) => typeof v === 'string')) as Record<string, string>;
     const site = (snap.site ?? {}) as SiteSettings;
+    const palette = buildPalette(site.theme);
+    applyPalette(palette);
     useCatalog.setState((s) => ({
       version: s.version + 1,
       source,
       texts,
       site,
+      palette,
       appName: texts.appName || str(app.appName) || 'وتين',
     }));
   } catch (e) {

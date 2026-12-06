@@ -1,4 +1,9 @@
-/** لوحة ألوان وتين — نفس قيم tailwind.config.js لاستخدامها في JS (الأيقونات، SVG، الظلال). */
+import type { Palette } from './palette';
+
+/**
+ * لوحة ألوان وتين لاستخدامها في JS (الأيقونات، SVG، الظلال).
+ * brand/mint/navy/snow تُحدَّث في مكانها عند تغيير المظهر من لوحة الإدارة (applyPalette).
+ */
 export const colors = {
   navy: { 950: '#0B1120', 900: '#0F172A', 800: '#1E293B', 700: '#334155' },
   brand: { 50: '#EEF3FF', 100: '#DCE6FD', 200: '#B9CCFB', 500: '#2F54C8', 600: '#1E40AF', 700: '#1E3A8A' },
@@ -9,6 +14,15 @@ export const colors = {
   amber: { 50: '#FFFBEB', 400: '#FBBF24', 600: '#D97706', 700: '#B45309', 800: '#92400E' },
   red: { 50: '#FEF2F2', 500: '#EF4444', 600: '#DC2626' },
 } as const;
+
+/** يطبّق لوحة ألوان جديدة على كائن colors في مكانه */
+export function applyPalette(p: Palette) {
+  const c = colors as unknown as Record<string, unknown>;
+  Object.assign(c.brand as object, p.brand);
+  Object.assign(c.mint as object, p.mint);
+  Object.assign(c.navy as object, p.navy);
+  c.snow = p.snow;
+}
 
 export const fonts = {
   light: 'IBMPlexSansArabic_300Light',

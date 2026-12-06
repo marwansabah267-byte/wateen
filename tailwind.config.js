@@ -1,3 +1,5 @@
+const shades = (g, keys) => Object.fromEntries(keys.map((k) => [k, `rgb(var(--${g}-${k}) / <alpha-value>)`]));
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}'],
@@ -11,11 +13,12 @@ module.exports = {
         semibold: ['IBMPlexSansArabic_600SemiBold'],
         bold: ['IBMPlexSansArabic_700Bold'],
       },
+      // الألوان عبر متغيرات CSS حتى تتغير لحظياً من لوحة الإدارة (القيم الافتراضية في global.css)
       colors: {
-        navy: { 950: '#0B1120', 900: '#0F172A', 800: '#1E293B', 700: '#334155' },
-        brand: { 50: '#EEF3FF', 100: '#DCE6FD', 200: '#B9CCFB', 500: '#2F54C8', 600: '#1E40AF', 700: '#1E3A8A' },
-        mint: { 50: '#ECFDF5', 100: '#D1FAE5', 200: '#A7F3D0', 500: '#10B981', 600: '#059669', 700: '#047857' },
-        snow: '#F8FAFC',
+        navy: shades('navy', [950, 900, 800, 700]),
+        brand: shades('brand', [50, 100, 200, 500, 600, 700]),
+        mint: shades('mint', [50, 100, 200, 500, 600, 700]),
+        snow: 'rgb(var(--snow) / <alpha-value>)',
       },
     },
   },

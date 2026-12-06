@@ -55,6 +55,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "gen:catalog": "tsx scripts/gen-catalog.ts",
+    "export:seed": "tsx scripts/export-seed.ts ../wateen-firebase/seed/app-seed.json ../wateen-firebase/defaults/site-defaults.json",
     "test": "tsx --test tests/*.test.ts",
     "serve": "expo export -p web && expo serve",
     "deploy": "EXPO_PUBLIC_API_URL=same-origin expo export -p web && npx eas-cli@latest deploy --prod --environment production"
