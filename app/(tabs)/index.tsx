@@ -17,8 +17,10 @@ import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/theme';
 import { CONTACT, HOW_IT_WORKS } from '@/data/wateenData';
 import { callNumber, openBooking } from '@/utils/navigation';
+import { useCatalogVersion } from '@/data/remote';
 
 export default function HomeScreen() {
+  useCatalogVersion(); // يعيد الرسم عند تعديل البيانات من لوحة الإدارة
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['top']}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="pb-10">

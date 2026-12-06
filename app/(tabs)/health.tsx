@@ -12,8 +12,10 @@ import { DEMO_DISCLAIMER, PATIENT_PROFILE, REPORTS } from '@/data/wateenData';
 import { useHistoryStore } from '@/store/historyStore';
 import { isoDate, prettyDate } from '@/utils/format';
 import { openBooking } from '@/utils/navigation';
+import { useCatalogVersion } from '@/data/remote';
 
 export default function HealthScreen() {
+  useCatalogVersion(); // يعيد الرسم عند تعديل البيانات من لوحة الإدارة
   const p = PATIENT_PROFILE;
   const bookings = useHistoryStore((s) => s.bookings);
   const today = isoDate(new Date());

@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/theme';
+import { useCatalogVersion } from '@/data/remote';
 
 // يُغلق نافذة الدفع على الويب ويعيد الجلسة لصاحبها
 WebBrowser.maybeCompleteAuthSession();
@@ -13,6 +14,7 @@ WebBrowser.maybeCompleteAuthSession();
  * التحقق الفعلي من الدفع يتم في مسار الحجز عبر الخادم؛ هذه الشاشة تعيد المستخدم فقط.
  */
 export default function PaymentResult() {
+  useCatalogVersion(); // يعيد الرسم عند تعديل البيانات من لوحة الإدارة
   useEffect(() => {
     if (router.canGoBack()) router.back();
     else router.replace('/');

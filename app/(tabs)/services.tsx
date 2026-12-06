@@ -13,10 +13,12 @@ import { Text } from '@/components/ui/Text';
 import { CATEGORY_ORDER, SERVICES } from '@/data/wateenData';
 import type { CategoryId } from '@/data/types';
 import { openBooking } from '@/utils/navigation';
+import { useCatalogVersion } from '@/data/remote';
 
 const isCategory = (c: unknown): c is CategoryId => typeof c === 'string' && (CATEGORY_ORDER as string[]).includes(c);
 
 export default function ServicesScreen() {
+  useCatalogVersion(); // يعيد الرسم عند تعديل البيانات من لوحة الإدارة
   const params = useLocalSearchParams<{ cat?: string }>();
   // معامل الرابط هو مصدر الحقيقة للتخصص النشط (يدعم الانتقال من الرئيسية)
   const cat: CategoryId = isCategory(params.cat) ? params.cat : 'doctor';

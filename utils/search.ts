@@ -1,5 +1,6 @@
 import { ALL_ITEMS, CATEGORIES } from '@/data/wateenData';
 import type { BookableItem } from '@/data/types';
+import { useCatalog } from '@/data/remote';
 import { normalizeArabic } from './arabic';
 
 function haystack(i: BookableItem): string {
@@ -7,14 +8,25 @@ function haystack(i: BookableItem): string {
   return normalizeArabic([i.name, i.desc, CATEGORIES[i.cat].label, ...extra].join(' '));
 }
 
-const INDEX = ALL_ITEMS.map((i) => ({ item: i, hay: haystack(i), name: normalizeArabic(i.name), en: i.kind === 'lab' ? normalizeArabic(i.en) : '' }));
+type Entry = { item: BookableItem; hay: string; name: string; en: string };
+let indexVersion = -1;
+let INDEX: Entry[] = [];
+/** الفهرس يُعاد بناؤه عند تغيّر البيانات من لوحة الإدارة */
+function index(): Entry[] {
+  const v = useCatalog.getState().version;
+  if (v !== indexVersion) {
+    INDEX = ALL_ITEMS.map((i) => ({ item: i, hay: haystack(i), name: normalizeArabic(i.name), en: i.kind === 'lab' ? normalizeArabic(i.en) : '' }));
+    indexVersion = v;
+  }
+  return INDEX;
+}
 
 /** بحث فوري مرتّب بالصلة ثم بالطلب، يدعم تطبيع الحروف العربية. */
 export function searchItems(query: string, limit = 20): BookableItem[] {
   const q = normalizeArabic(query);
   if (!q) return [];
   const words = q.split(' ').filter((w) => w.length > 1);
-  return INDEX.map(({ item, hay, name, en }) => {
+  return index().map(({ item, hay, name, en }) => {
     let score = 0;
     if (name.includes(q)) score += 10;
     if (en && en.includes(q)) score += 8;

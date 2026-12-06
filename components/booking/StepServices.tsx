@@ -13,6 +13,7 @@ import { itemsCount, sar } from '@/utils/format';
 import { fastingLabel, maxFastingHours } from '@/utils/pricing';
 import { matchesQuery } from '@/utils/search';
 import { FieldError, Input, StepTitle } from './Form';
+import { useCatalogVersion } from '@/data/remote';
 
 function ItemRow({ item, selected, onToggle }: { item: BookableItem; selected: boolean; onToggle: () => void }) {
   const meta = item.kind === 'lab' ? `${fastingLabel(item.fasting)} · النتيجة ${item.tat}` : item.duration;
@@ -53,13 +54,15 @@ function ItemRow({ item, selected, onToggle }: { item: BookableItem; selected: b
 
 /** الخطوة 1: اختيار خدمة أو أكثر مع البحث والتصفية */
 export function StepServices() {
+  const catalogVersion = useCatalogVersion();
   const { itemIds, filter, query, error, set, toggleItem } = useBookingStore(
     useShallow((s) => ({ itemIds: s.itemIds, filter: s.filter, query: s.query, error: s.errors.items, set: s.set, toggleItem: s.toggleItem })),
   );
 
   const list = useMemo(
     () => ALL_ITEMS.filter((i) => (filter === 'all' || i.cat === filter) && (!query.trim() || matchesQuery(i, query))),
-    [filter, query],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- البيانات تُحدَّث في مكانها؛ الإصدار يبطل الذاكرة
+    [filter, query, catalogVersion],
   );
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: 0 };
@@ -69,7 +72,8 @@ export function StepServices() {
       c[i.cat] = (c[i.cat] ?? 0) + 1;
     }
     return c;
-  }, [query]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- البيانات تُحدَّث في مكانها؛ الإصدار يبطل الذاكرة
+  }, [query, catalogVersion]);
   const fasting = maxFastingHours(itemIds);
 
   return (

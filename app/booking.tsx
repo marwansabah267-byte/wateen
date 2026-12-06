@@ -13,6 +13,7 @@ import { StepServices } from '@/components/booking/StepServices';
 import { SummarySheet } from '@/components/booking/SummarySheet';
 import { toast } from '@/components/ui/Toast';
 import { useBookingStore } from '@/store/bookingStore';
+import { useCatalogVersion } from '@/data/remote';
 
 const STEPS = { 1: StepServices, 2: StepLocation, 3: StepSchedule, 4: StepPatient, 5: StepPayment } as const;
 
@@ -31,6 +32,7 @@ function confirmLeave(onLeave: () => void) {
 
 /** مسار الحجز بخمس خطوات + شاشة التأكيد */
 export default function BookingScreen() {
+  useCatalogVersion(); // يعيد الرسم عند تعديل البيانات من لوحة الإدارة
   const step = useBookingStore((s) => s.step);
   const confirmed = useBookingStore((s) => s.confirmed);
   const dirty = useBookingStore((s) => s.itemIds.length > 0 || s.step > 1);

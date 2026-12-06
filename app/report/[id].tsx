@@ -13,6 +13,7 @@ import type { ReportRow } from '@/data/types';
 import { hour12, prettyDate, sar } from '@/utils/format';
 import { openBooking } from '@/utils/navigation';
 import { makeShareLink, rangePosition } from '@/utils/report';
+import { useCatalogVersion } from '@/data/remote';
 
 function RangeBar({ row }: { row: ReportRow }) {
   const r = rangePosition(row);
@@ -32,6 +33,7 @@ function RangeBar({ row }: { row: ReportRow }) {
 }
 
 export default function ReportScreen() {
+  useCatalogVersion(); // يعيد الرسم عند تعديل البيانات من لوحة الإدارة
   const { id } = useLocalSearchParams<{ id: string }>();
   const r = REPORTS.find((x) => x.id === id);
   const [link, setLink] = useState<ReturnType<typeof makeShareLink> | null>(null);

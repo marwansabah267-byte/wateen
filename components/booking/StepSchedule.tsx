@@ -11,11 +11,13 @@ import { countLabel, hour12, isoDate, monthName, sar, slotLabel, weekdayShort } 
 import { maxFastingHours } from '@/utils/pricing';
 import { SLOT_HOURS, expressAvailable, isFastingFriendlyHour, nextDays, openSlotsCount, slotState } from '@/utils/schedule';
 import { FieldError, Section, StepTitle } from './Form';
+import { useCatalogVersion } from '@/data/remote';
 
 const slotsLabel = (n: number) => (n ? countLabel(n, 'نافذة واحدة', 'نافذتان', 'نوافذ', 'نافذة') : 'مكتمل');
 
 /** الخطوة 3: زيارة عاجلة أو يوم ونافذة زمنية خلال 14 يوماً */
 export function StepSchedule() {
+  const catalogVersion = useCatalogVersion();
   const s = useBookingStore(
     useShallow((x) => ({
       express: x.express,
@@ -30,7 +32,8 @@ export function StepSchedule() {
     })),
   );
   const [now] = useState(() => new Date());
-  const days = useMemo(() => nextDays(PRICING.BOOKING_DAYS_AHEAD, now), [now]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- البيانات تُحدَّث في مكانها؛ الإصدار يبطل الذاكرة
+  const days = useMemo(() => nextDays(PRICING.BOOKING_DAYS_AHEAD, now), [now, catalogVersion]);
   const canExpress = expressAvailable(now);
   const fasting = maxFastingHours(s.itemIds);
 

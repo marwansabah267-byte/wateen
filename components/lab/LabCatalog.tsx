@@ -12,6 +12,7 @@ import { sar } from '@/utils/format';
 import type { LabGroupId } from '@/data/types';
 import { useCartStore } from '@/store/cartStore';
 import { filterLabTests, labGroupCount, resultsLabel } from '@/utils/lab';
+import { useCatalogVersion } from '@/data/remote';
 
 const WEB_NO_OUTLINE = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null;
 
@@ -39,11 +40,13 @@ function AddToggle({ id, name }: { id: string; name: string }) {
 
 /** كتالوج المختبر التفاعلي: بحث، فلترة بالفئة، ترتيب، وإضافة للحاسبة */
 export function LabCatalog() {
+  const catalogVersion = useCatalogVersion();
   const [group, setGroup] = useState<LabGroupId>('all');
   const [sort, setSort] = useState<LabSort>('popular');
   const [query, setQuery] = useState('');
   const cartIds = useCartStore((s) => s.ids);
-  const list = useMemo(() => filterLabTests(group, query, sort), [group, query, sort]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- البيانات تُحدَّث في مكانها؛ الإصدار يبطل الذاكرة
+  const list = useMemo(() => filterLabTests(group, query, sort), [group, query, sort, catalogVersion]);
 
   return (
     <View className="gap-4">

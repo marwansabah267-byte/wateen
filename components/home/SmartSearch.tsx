@@ -7,14 +7,17 @@ import { CATEGORIES, QUICK_SEARCH_TAGS } from '@/data/wateenData';
 import { sar } from '@/utils/format';
 import { openBooking } from '@/utils/navigation';
 import { searchItems } from '@/utils/search';
+import { useCatalogVersion } from '@/data/remote';
 
 const WEB_NO_OUTLINE = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null;
 
 /** بحث ذكي فوري مع تطبيع الحروف العربية ووسوم سريعة */
 export function SmartSearch() {
+  const catalogVersion = useCatalogVersion();
   const [q, setQ] = useState('');
   const [focused, setFocused] = useState(false);
-  const results = useMemo(() => searchItems(q, 6), [q]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- البيانات تُحدَّث في مكانها؛ الإصدار يبطل الذاكرة
+  const results = useMemo(() => searchItems(q, 6), [q, catalogVersion]);
   const show = q.trim().length > 0;
 
   return (

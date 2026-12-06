@@ -16,6 +16,7 @@ import { useTrackingSim } from '@/hooks/useTrackingSim';
 import { useHistoryStore } from '@/store/historyStore';
 import { fmt, pad, prettyDate } from '@/utils/format';
 import { callNumber, openBooking } from '@/utils/navigation';
+import { useCatalogVersion } from '@/data/remote';
 
 /** رمز تحقق من 4 أرقام يُشتق من رقم الحجز ويُطلب من الممارس عند الوصول */
 const visitCode = (ref: string) => {
@@ -37,6 +38,7 @@ function maskedCall() {
 }
 
 export default function TrackingScreen() {
+  useCatalogVersion(); // يعيد الرسم عند تعديل البيانات من لوحة الإدارة
   const { ref } = useLocalSearchParams<{ ref?: string }>();
   const bookings = useHistoryStore((s) => s.bookings);
   const booking = (ref && bookings.find((b) => b.id === ref)) || bookings[0];

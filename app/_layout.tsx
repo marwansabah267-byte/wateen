@@ -1,6 +1,6 @@
 import '../global.css';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { DevSettings, I18nManager, Platform, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -18,6 +18,7 @@ import { IconButton } from '@/components/ui/Button';
 import { ToastHost } from '@/components/ui/Toast';
 import { colors, fonts } from '@/constants/theme';
 import { useRemoteSync } from '@/hooks/useRemoteSync';
+import { loadCached, startLiveCatalog, useCatalogVersion } from '@/data/remote';
 
 /*
  * فرض اتجاه RTL على مستوى التطبيق.
@@ -36,6 +37,17 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   useRemoteSync();
+  useCatalogVersion();
+  // آخر بيانات محفوظة على الجهاز أولاً (فوري)، ثم الاستماع اللحظي لـ Firestore
+  const [cacheReady, setCacheReady] = useState(false);
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    loadCached().finally(() => setCacheReady(true));
+    startLiveCatalog()
+      .then((s) => (stop = s))
+      .catch(() => undefined);
+    return () => stop?.();
+  }, []);
   const [loaded, error] = useFonts({
     IBMPlexSansArabic_300Light,
     IBMPlexSansArabic_400Regular,
@@ -52,10 +64,10 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    if (loaded || error) SplashScreen.hideAsync().catch(() => {});
-  }, [loaded, error]);
+    if ((loaded || error) && cacheReady) SplashScreen.hideAsync().catch(() => {});
+  }, [loaded, error, cacheReady]);
 
-  if (!loaded && !error) return null;
+  if ((!loaded && !error) || !cacheReady) return null;
 
   return (
     <SafeAreaProvider>

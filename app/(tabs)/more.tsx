@@ -11,6 +11,7 @@ import { Text, ltr } from '@/components/ui/Text';
 import { colors } from '@/constants/theme';
 import { CONTACT, DEMO_DISCLAIMER, FAQ, PRIVACY_POLICY, TERMS, TRUST_CARDS } from '@/data/wateenData';
 import { callNumber } from '@/utils/navigation';
+import { useCatalogVersion } from '@/data/remote';
 
 function Block({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
@@ -58,6 +59,7 @@ function Bullets({ items }: { items: string[] }) {
 }
 
 export default function MoreScreen() {
+  useCatalogVersion(); // يعيد الرسم عند تعديل البيانات من لوحة الإدارة
   const version = Constants.expoConfig?.version ?? '1.0.0';
   return (
     <SafeAreaView className="flex-1 bg-snow" edges={['top']}>

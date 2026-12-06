@@ -442,9 +442,10 @@ export const FEATURED_LAB_IDS = ['lab-basic', 'lab-full', 'lab-vitpack', 'lab-pm
 
 const testsCountLabel = (n: number) => (n > 2 ? `يشمل ${n} تحاليل` : n === 2 ? 'يشمل تحليلين' : '');
 
-export const ALL_ITEMS: BookableItem[] = [
-  ...SERVICES.map((s) => ({ ...s, kind: 'service' as const })),
-  ...LAB_TESTS.map((t) => ({
+/** يبني الفهرس الموحّد من الخدمات والتحاليل (يُستدعى أيضاً عند وصول بيانات Firestore) */
+export const buildItems = (services: Service[], labs: LabTest[]): BookableItem[] => [
+  ...services.map((s) => ({ ...s, kind: 'service' as const })),
+  ...labs.map((t) => ({
     ...t,
     kind: 'lab' as const,
     cat: 'lab' as const,
@@ -453,6 +454,8 @@ export const ALL_ITEMS: BookableItem[] = [
     desc: `${testsCountLabel(t.tests.length) || t.tests[0]} · النتيجة خلال ${t.tat}`,
   })),
 ];
+
+export const ALL_ITEMS: BookableItem[] = buildItems(SERVICES, LAB_TESTS);
 
 export const ITEMS_BY_ID: Record<string, BookableItem> = Object.fromEntries(ALL_ITEMS.map((i) => [i.id, i]));
 
