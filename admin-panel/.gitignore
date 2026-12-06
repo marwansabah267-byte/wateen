@@ -1,0 +1,5 @@
+*.zip
+.firebase/
+backups/
+firebase-debug.log
+node_modules/

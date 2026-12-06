@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // قائمة المدراء: لا تُعدّل من التطبيق أبداً، فقط من لوحة Firebase
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // بيانات التطبيق: القراءة للجميع، الكتابة للمدير فقط
+    match /{collection}/{docId} {
+      allow read: if collection != 'admins';
+      allow write: if collection != 'admins' && isAdmin();
+    }
+  }
+}
