@@ -15,7 +15,8 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://wateen.expo.app"
-      }
+      },
+      "autoIncrement": true
     },
     "production": {
       "autoIncrement": true,
