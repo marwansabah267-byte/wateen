@@ -1,5 +1,5 @@
-import { PRICING } from '@/data/wateenData';
-import { isoDate } from './format';
+import { PRICING, slotHoursForDay } from '@/data/wateenData';
+import { isoDate, parseIsoDate } from './format';
 
 export type SlotState = 'open' | 'full' | 'past';
 
@@ -8,6 +8,9 @@ export const SLOT_HOURS: number[] = Array.from(
   { length: PRICING.SLOT_LAST_HOUR - PRICING.SLOT_FIRST_HOUR + 1 },
   (_, i) => PRICING.SLOT_FIRST_HOUR + i,
 );
+
+/** نوافذ يوم معيّن حسب أوقات العمل (يوم مغلق = لا نوافذ) */
+export const slotHoursFor = (dateStr: string): number[] => slotHoursForDay(parseIsoDate(dateStr).getDay());
 
 /** الأيام القادمة بدءاً من اليوم */
 export function nextDays(n: number = PRICING.BOOKING_DAYS_AHEAD, from = new Date()): Date[] {
@@ -22,12 +25,13 @@ function pseudoAvailable(dateStr: string, h: number): boolean {
 }
 
 export function slotState(dateStr: string, h: number, now = new Date()): SlotState {
+  if (!slotHoursFor(dateStr).includes(h)) return 'past';
   if (dateStr === isoDate(now) && h <= now.getHours() + 1) return 'past';
   return pseudoAvailable(dateStr, h) ? 'open' : 'full';
 }
 
 export function openSlotsCount(dateStr: string, now = new Date()): number {
-  return SLOT_HOURS.filter((h) => slotState(dateStr, h, now) === 'open').length;
+  return slotHoursFor(dateStr).filter((h) => slotState(dateStr, h, now) === 'open').length;
 }
 
 /** الزيارة العاجلة متاحة بين 6 ص و 10 م */

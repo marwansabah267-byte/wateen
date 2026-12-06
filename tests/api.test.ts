@@ -6,7 +6,7 @@ import * as H from '../server/handlers';
 import { MemoryStore } from '../server/store';
 
 const NOW = new Date('2026-12-04T05:00:00Z'); // 08:00 بتوقيت بغداد
-const ENV: Record<string, string> = { SLOT_CAPACITY: '1', MOYASAR_WEBHOOK_SECRET: 'whsec', ALLOWED_RETURN_PREFIXES: 'wateen://', ONLINE_PAYMENTS: '1' };
+const ENV: Record<string, string> = { SLOT_CAPACITY: '1', MOYASAR_WEBHOOK_SECRET: 'whsec', ALLOWED_RETURN_PREFIXES: 'wateen://', ONLINE_PAYMENTS: '1', LIVE_CATALOG: '0' };
 
 function deps(invoice: { status: string; amount?: number } = { status: 'initiated' }) {
   const store = new MemoryStore();

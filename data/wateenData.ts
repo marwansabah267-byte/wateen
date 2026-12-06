@@ -50,6 +50,33 @@ export const PRICING = {
   COUPON_FLAT_MIN: 70000,
 } as const;
 
+/** أوقات العمل لكل يوم (تُعدَّل من لوحة الإدارة). close = نهاية آخر نافذة زمنية */
+export type DayKey = 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat';
+export const DAY_KEYS: DayKey[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+export const WORKING_HOURS: Record<DayKey, { open: string; close: string; closed: boolean }> = {
+  sun: { open: '06:00', close: '23:00', closed: false },
+  mon: { open: '06:00', close: '23:00', closed: false },
+  tue: { open: '06:00', close: '23:00', closed: false },
+  wed: { open: '06:00', close: '23:00', closed: false },
+  thu: { open: '06:00', close: '23:00', closed: false },
+  fri: { open: '06:00', close: '23:00', closed: false },
+  sat: { open: '06:00', close: '23:00', closed: false },
+};
+
+/** ساعات بداية النوافذ ليوم معيّن (getDay: 0 = الأحد) وفق أوقات العمل */
+export function slotHoursForDay(day: number, wh = WORKING_HOURS): number[] {
+  const d = wh[DAY_KEYS[day]];
+  if (!d || d.closed) return [];
+  const hour = (t: string, dflt: number) => {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(t?.trim() ?? '');
+    return m ? Number(m[1]) + (Number(m[2]) > 0 ? 1 : 0) : dflt;
+  };
+  const first = Math.max(0, hour(d.open, 6));
+  const closeH = hour(d.close, 23);
+  const last = Math.min(23, (closeH === 0 ? 24 : closeH) - 1);
+  return Array.from({ length: Math.max(0, last - first + 1) }, (_, i) => first + i);
+}
+
 /** العملة المعروضة في التطبيق */
 export const CURRENCY = { code: 'IQD', symbol: 'د.ع', name: 'الدينار العراقي' } as const;
 

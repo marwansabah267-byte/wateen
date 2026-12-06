@@ -18,7 +18,8 @@ import { IconButton } from '@/components/ui/Button';
 import { ToastHost } from '@/components/ui/Toast';
 import { colors, fonts } from '@/constants/theme';
 import { useRemoteSync } from '@/hooks/useRemoteSync';
-import { loadCached, startLiveCatalog, useCatalogVersion } from '@/data/remote';
+import { useCatalogVersion } from '@/data/remote';
+import { loadCached, startLiveCatalog } from '@/data/liveSync';
 
 /*
  * فرض اتجاه RTL على مستوى التطبيق.

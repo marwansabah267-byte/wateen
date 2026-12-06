@@ -78,3 +78,13 @@ test('الرقم المرجعي ورابط العودة الآمن', () => {
   assert.equal(safeReturnUrl('wateen://payment-result', ['wateen://']), 'wateen://payment-result');
   assert.equal(safeReturnUrl('https://evil.example/x', ['wateen://']), null);
 });
+
+test('أوقات العمل: يوم مغلق ونافذة خارج الدوام', async () => {
+  const { slotHoursForDay } = await import('../server/pricing');
+  const wh = { sun: { open: '09:00', close: '21:00', closed: false }, fri: { open: '', close: '', closed: true } };
+  assert.deepEqual(slotHoursForDay(0, wh as never), [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
+  assert.deepEqual(slotHoursForDay(5, wh as never), []);
+  assert.deepEqual(slotHoursForDay(0, { sun: { open: '08:30', close: '00:00', closed: false } } as never).slice(0, 1), [9]);
+  const { slotHoursForDay: client } = await import('../data/wateenData');
+  for (let d = 0; d < 7; d++) assert.deepEqual(client(d, wh as never), slotHoursForDay(d, wh as never));
+});

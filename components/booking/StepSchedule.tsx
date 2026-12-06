@@ -9,7 +9,7 @@ import { PRICING } from '@/data/wateenData';
 import { useBookingStore } from '@/store/bookingStore';
 import { countLabel, hour12, isoDate, monthName, sar, slotLabel, weekdayShort } from '@/utils/format';
 import { maxFastingHours } from '@/utils/pricing';
-import { SLOT_HOURS, expressAvailable, isFastingFriendlyHour, nextDays, openSlotsCount, slotState } from '@/utils/schedule';
+import { expressAvailable, slotHoursFor, isFastingFriendlyHour, nextDays, openSlotsCount, slotState } from '@/utils/schedule';
 import { FieldError, Section, StepTitle } from './Form';
 import { useCatalogVersion } from '@/data/remote';
 
@@ -133,7 +133,7 @@ export function StepSchedule() {
         <Section title="النافذة الزمنية" icon="clock">
           <FastingAlert hours={fasting} />
           <View className="flex-row flex-wrap justify-between gap-y-2" accessibilityRole="radiogroup">
-            {SLOT_HOURS.map((h) => {
+            {slotHoursFor(s.date).map((h) => {
               const st = slotState(s.date, h, now);
               const active = s.hour === h;
               const off = st !== 'open';

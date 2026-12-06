@@ -5,7 +5,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ALL_ITEMS, CITIES, PRICING } from '../data/wateenData';
+import { ALL_ITEMS, CITIES, PRICING, WORKING_HOURS } from '../data/wateenData';
 
 const strip = (s: string) => s.replace(/[⁦-⁩]/g, '');
 
@@ -31,6 +31,8 @@ export interface CatalogItem { name: string; price: number; kind: 'service' | 'l
 export const CATALOG: Record<string, CatalogItem> = ${JSON.stringify(items, null, 2)};
 
 export const CITIES: Record<string, string[]> = ${JSON.stringify(cities, null, 2)};
+
+export const WORKING_HOURS = ${JSON.stringify(WORKING_HOURS, null, 2)};
 `;
 writeFileSync(join(process.cwd(), 'server', 'catalog.ts'), out);
 console.log(`catalog: ${Object.keys(items).length} items, ${Object.keys(cities).length} cities`);

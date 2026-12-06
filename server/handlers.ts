@@ -3,6 +3,7 @@ import { issueSession, userFromRequest } from './auth';
 import { createInvoice, fetchInvoice, safeEqual, toHalalas, type MoyasarInvoice } from './moyasar';
 import { getStore, type BookingRow, type Store } from './store';
 import { ValidationError, newReference, planBooking, safeReturnUrl } from './validate';
+import { refreshCatalog } from './liveCatalog';
 
 export interface Deps {
   store: Store;
@@ -87,6 +88,9 @@ export async function listBookings(req: Request, d: Deps) {
 export async function createBooking(req: Request, d: Deps) {
   const userId = await userFromRequest(req);
   if (!userId) return UNAUTHORIZED();
+
+  // الأسعار والمدن وأوقات العمل الحالية من لوحة الإدارة (LIVE_CATALOG=0 لتعطيلها)
+  if (d.env('LIVE_CATALOG') !== '0') await refreshCatalog(d.env('FIREBASE_PROJECT_ID') ?? 'wateen-app-iq');
 
   let plan;
   try {

@@ -11,8 +11,6 @@ import type { Category, CategoryId, City, FaqItem, LabTest, Service } from './ty
 import { setCurrencySymbol } from '@/utils/format';
 
 const isDev = typeof __DEV__ !== 'undefined' && __DEV__;
-/** تحميل متأخر حتى تعمل الوحدة في اختبارات Node أيضاً */
-const storage = async () => (await import('@react-native-async-storage/async-storage')).default;
 
 /* ============================ أنواع اللقطة ============================ */
 
@@ -69,6 +67,7 @@ const DEFAULTS = {
   CATEGORIES: clone(D.CATEGORIES),
   CITIES: clone(D.CITIES),
   FAQ: clone(D.FAQ),
+  WORKING_HOURS: clone(D.WORKING_HOURS),
 };
 
 /** مصفوفات المحتوى التي يمكن استبدالها كاملة من content/{الاسم}.value */
@@ -193,6 +192,8 @@ function assignObject(target: object, defaults: object, patch: unknown, pick?: (
 /* ============================ التطبيق ============================ */
 
 let current: RemoteSnapshot = {};
+/** آخر لقطة مطبّقة (للحفظ على الجهاز) */
+export const currentSnapshot = () => current;
 
 export function applySnapshot(snap: RemoteSnapshot, source: CatalogState['source']) {
   current = snap;
@@ -203,7 +204,21 @@ export function applySnapshot(snap: RemoteSnapshot, source: CatalogState['source
     assignObject(D.CURRENCY, DEFAULTS.CURRENCY, app.currency, (_k, v, d) => str(v, d as string) || d);
     assignObject(D.CONTACT, DEFAULTS.CONTACT, app.contact, (_k, v, d) => str(v, d as string));
     assignObject(D.LICENSE, DEFAULTS.LICENSE, app.license, (_k, v, d) => str(v, d as string));
+    // الحقول القديمة في لوحة الإدارة: currency كنص و currencySymbol/currencyName
+    if (typeof app.currency === 'string' && app.currency) (D.CURRENCY as Rec).code = app.currency;
+    if (typeof app.currencySymbol === 'string' && app.currencySymbol) (D.CURRENCY as Rec).symbol = app.currencySymbol;
+    if (typeof app.currencyName === 'string' && app.currencyName) (D.CURRENCY as Rec).name = app.currencyName;
     setCurrencySymbol(D.CURRENCY.symbol);
+
+    // أوقات العمل لكل يوم
+    const wh = (app.workingHours && typeof app.workingHours === 'object' ? app.workingHours : {}) as Rec;
+    const hhmm = (v: unknown, d: string) => (typeof v === 'string' && /^\d{1,2}:\d{2}$/.test(v.trim()) ? v.trim() : d);
+    for (const k of D.DAY_KEYS) {
+      const r = (wh[k] ?? {}) as Rec;
+      const d = DEFAULTS.WORKING_HOURS[k];
+      D.WORKING_HOURS[k] = { closed: r.closed === true, open: hhmm(r.open, d.open), close: hhmm(r.close, d.close) };
+    }
+    if (typeof app.workingHoursNote === 'string' && app.workingHoursNote.trim()) (D.CONTACT as Rec).hours = app.workingHoursNote.trim();
 
     fillList(D.SERVICES, snap.services, toService, DEFAULTS.SERVICES);
     fillList(D.LAB_TESTS, snap.labTests, toLab, DEFAULTS.LAB_TESTS);
@@ -262,101 +277,4 @@ export function applySnapshot(snap: RemoteSnapshot, source: CatalogState['source
   } catch (e) {
     if (isDev) console.warn('[catalog] تعذّر تطبيق البيانات البعيدة', e);
   }
-}
-
-/* ============================ التخزين المحلي ============================ */
-
-const CACHE_KEY = 'wateen.catalog.v1';
-
-export async function loadCached(): Promise<boolean> {
-  try {
-    const raw = await (await storage()).getItem(CACHE_KEY);
-    if (!raw) return false;
-    applySnapshot(JSON.parse(raw) as RemoteSnapshot, 'cache');
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-let saveTimer: ReturnType<typeof setTimeout> | null = null;
-function saveSoon() {
-  if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    storage()
-      .then((s) => s.setItem(CACHE_KEY, JSON.stringify(current)))
-      .catch(() => undefined);
-  }, 800);
-}
-
-/* ============================ الاستماع اللحظي ============================ */
-
-let started = false;
-
-/** يبدأ الاستماع لـ Firestore (مرة واحدة). يعيد دالة الإيقاف. */
-export async function startLiveCatalog(): Promise<() => void> {
-  if (started) return () => undefined;
-  started = true;
-  const { collection, doc, onSnapshot } = await import('firebase/firestore');
-  const { getDb } = await import('@/lib/firebase');
-  const db = getDb();
-
-  const parts: RemoteSnapshot = { ...current };
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  const flush = () => {
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(() => {
-      applySnapshot({ ...parts }, 'live');
-      saveSoon();
-    }, 150);
-  };
-
-  const unsubs: (() => void)[] = [];
-  const onErr = (e: unknown) => {
-    if (isDev) console.warn('[catalog] Firestore', e);
-  };
-
-  for (const name of ['services', 'labTests', 'categories', 'cities', 'faq'] as const) {
-    unsubs.push(
-      onSnapshot(
-        collection(db, name),
-        (qs) => {
-          parts[name] = qs.docs.map((d) => ({ ...d.data(), id: d.id }));
-          flush();
-        },
-        onErr,
-      ),
-    );
-  }
-  for (const [key, path] of [
-    ['app', 'app'],
-    ['texts', 'texts'],
-    ['site', 'site'],
-  ] as const) {
-    unsubs.push(
-      onSnapshot(
-        doc(db, 'settings', path),
-        (ds) => {
-          parts[key] = ds.exists() ? (ds.data() as Rec) : undefined;
-          flush();
-        },
-        onErr,
-      ),
-    );
-  }
-  unsubs.push(
-    onSnapshot(
-      collection(db, 'content'),
-      (qs) => {
-        parts.content = Object.fromEntries(qs.docs.map((d) => [d.id, (d.data() as Rec).value]));
-        flush();
-      },
-      onErr,
-    ),
-  );
-
-  return () => {
-    unsubs.forEach((u) => u());
-    started = false;
-  };
 }

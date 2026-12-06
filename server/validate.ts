@@ -1,6 +1,6 @@
 // تحقق الخادم من طلب الحجز. لا يثق بأي قيمة من العميل: الأسعار تُحسب من الكتالوج والمواعيد بتوقيت بغداد (UTC+3).
 import { CATALOG, CITIES, PRICING } from './catalog';
-import { computeTotals, parseCoupon, type CouponCode, type ServerTotals } from './pricing';
+import { computeTotals, parseCoupon, slotHoursForDay, type CouponCode, type ServerTotals } from './pricing';
 
 export interface BookingInput {
   itemIds: string[];
@@ -90,7 +90,10 @@ export function planBooking(raw: unknown, now = new Date(), opts: { allowOnline?
     const days = Math.round((Date.parse(`${visitDate}T00:00:00Z`) - Date.parse(`${rn.date}T00:00:00Z`)) / 86400_000);
     if (!(days >= 0 && days < PRICING.BOOKING_DAYS_AHEAD)) fail('date', 'اختر يوماً خلال الأسبوعين القادمين');
     hour = typeof b.hour === 'number' && Number.isInteger(b.hour) ? b.hour : -1;
-    if (hour < PRICING.SLOT_FIRST_HOUR || hour > PRICING.SLOT_LAST_HOUR) fail('time', 'اختر النافذة الزمنية المناسبة');
+    const dayIdx = new Date(`${visitDate}T00:00:00Z`).getUTCDay();
+    const open = slotHoursForDay(dayIdx);
+    if (!open.length) fail('date', 'لا نستقبل الحجوزات في هذا اليوم');
+    if (!open.includes(hour)) fail('time', 'اختر النافذة الزمنية المناسبة');
     if (days === 0 && hour <= rn.hour + 1) fail('time', 'هذا الموعد لم يعد متاحاً، اختر موعداً آخر');
   }
 

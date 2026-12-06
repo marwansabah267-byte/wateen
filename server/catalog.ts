@@ -366,3 +366,41 @@ export const CITIES: Record<string, string[]> = {
     "المثنى"
   ]
 };
+
+export const WORKING_HOURS = {
+  "sun": {
+    "open": "06:00",
+    "close": "23:00",
+    "closed": false
+  },
+  "mon": {
+    "open": "06:00",
+    "close": "23:00",
+    "closed": false
+  },
+  "tue": {
+    "open": "06:00",
+    "close": "23:00",
+    "closed": false
+  },
+  "wed": {
+    "open": "06:00",
+    "close": "23:00",
+    "closed": false
+  },
+  "thu": {
+    "open": "06:00",
+    "close": "23:00",
+    "closed": false
+  },
+  "fri": {
+    "open": "06:00",
+    "close": "23:00",
+    "closed": false
+  },
+  "sat": {
+    "open": "06:00",
+    "close": "23:00",
+    "closed": false
+  }
+};

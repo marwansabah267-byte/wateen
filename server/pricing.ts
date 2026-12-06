@@ -1,7 +1,24 @@
 // منطق التسعير على الخادم — مطابق لـ utils/pricing.ts في التطبيق (يتحقق اختبار tests/pricing-parity من التطابق).
-import { CATALOG, PRICING } from './catalog';
+import { CATALOG, PRICING, WORKING_HOURS } from './catalog';
 
 export type CouponCode = 'WATEEN15' | 'FIRST50';
+
+type Hours = Record<string, { open: string; close: string; closed: boolean }>;
+const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+/** ساعات بداية النوافذ ليوم (0 = الأحد) — مطابقة لـ slotHoursForDay في التطبيق */
+export function slotHoursForDay(day: number, wh: Hours = WORKING_HOURS): number[] {
+  const d = wh[DAY_KEYS[day]];
+  if (!d || d.closed) return [];
+  const hour = (t: string, dflt: number) => {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(t?.trim() ?? '');
+    return m ? Number(m[1]) + (Number(m[2]) > 0 ? 1 : 0) : dflt;
+  };
+  const first = Math.max(0, hour(d.open, 6));
+  const closeH = hour(d.close, 23);
+  const last = Math.min(23, (closeH === 0 ? 24 : closeH) - 1);
+  return Array.from({ length: Math.max(0, last - first + 1) }, (_, i) => first + i);
+}
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export function couponDiscount(code: CouponCode | null, subtotal: number): number {
