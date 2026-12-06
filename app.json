@@ -2,7 +2,7 @@
   "expo": {
     "name": "وتين",
     "slug": "wateen",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -89,6 +89,12 @@
     "experiments": {
       "typedRoutes": true
     },
-    "owner": "marwanabah267"
+    "owner": "marwanabah267",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/4cb38cdd-bbf5-4802-b850-fb6528558209"
+    }
   }
 }
