@@ -509,33 +509,13 @@ export const ADDRESS_TYPES: { id: 'home' | 'work' | 'other'; label: string; icon
 
 export const TEAM: Practitioner[] = [
   {
-    id: 'pr-sara', name: 'د. سارة القحطاني', role: 'استشارية طب الأطفال', category: 'doctor', license: '14-M-20417',
-    exp: '12 سنة', rating: 4.98, visits: 2310, langs: 'العربية، الإنجليزية', gender: 'f',
-    image: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 'pr-khaled', name: 'د. خالد العتيبي', role: 'استشاري الباطنية', category: 'doctor', license: '09-M-11873',
-    exp: '15 سنة', rating: 4.96, visits: 1980, langs: 'العربية، الإنجليزية', gender: 'm',
-    image: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 'pr-noura', name: 'أ. نورة الشهري', role: 'أخصائية تمريض أولى', category: 'nursing', license: '17-N-30962',
-    exp: '9 سنوات', rating: 4.97, visits: 3450, langs: 'العربية', gender: 'f',
-    image: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 'pr-fahad', name: 'أ. فهد الدوسري', role: 'أخصائي علاج طبيعي', category: 'physio', license: '18-P-07745',
-    exp: '8 سنوات', rating: 4.95, visits: 1620, langs: 'العربية، الإنجليزية', gender: 'm',
-    image: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=600&q=80',
+    id: 'pr-marwan', name: 'د. مروان صباح أحمد', role: 'طبيب', category: 'doctor', license: '',
+    exp: '', rating: 5, visits: 0, langs: 'العربية', gender: 'm', image: '',
   },
 ];
 
 /** الممارس المعيّن في محاكاة التتبع المباشر */
-export const TRACKING_PRACTITIONER: Practitioner = {
-  id: 'pr-reem', name: 'أ. ريم الحربي', role: 'أخصائية مختبر', category: 'lab', license: '21-R-48392',
-  exp: '7 سنوات', rating: 4.97, visits: 1240, langs: 'العربية، الإنجليزية', gender: 'f',
-  image: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=160&q=80',
-};
+export const TRACKING_PRACTITIONER: Practitioner = TEAM[0];
 
 /* ============================ آراء العملاء ============================ */
 
@@ -614,7 +594,7 @@ export const BOOKING_STEPS = ['الخدمة', 'الموقع', 'الموعد', '�
 
 export const TRACK_STAGES: TrackStage[] = [
   { title: 'تم تأكيد الطلب', desc: 'تم استلام طلبك والتحقق من الموعد', icon: 'circle-check' },
-  { title: 'تم تعيين الممارس', desc: 'أ. ريم الحربي — أخصائية مختبر', icon: 'user-check' },
+  { title: 'تم تعيين الممارس', desc: 'د. مروان صباح أحمد — طبيب', icon: 'user-check' },
   { title: 'في الطريق إليك', desc: 'يمكنك متابعة الموقع على الخريطة', icon: 'navigation' },
   { title: 'وصل الممارس', desc: 'الممارس أمام منزلك الآن', icon: 'map-pin-check' },
   { title: 'جارٍ تقديم الخدمة', desc: 'سحب العينات وفق معايير التعقيم', icon: 'syringe' },
@@ -637,7 +617,7 @@ export const TRACKING = {
   ] as [number, number][],
 };
 
-export const CHAT_GREETING = 'مرحباً، معك ريم من فريق وتين. أنا متجهة إلى موقعك الآن.';
+export const CHAT_GREETING = 'مرحباً، معك د. مروان من فريق وتين. أنا في الطريق إلى موقعك الآن.';
 export const CHAT_REPLIES = [
   'أهلاً بك، أنا في الطريق إليك وسأصل خلال دقائق بإذن الله.',
   'تمام، تم تسجيل ملاحظتك. هل يمكنك تجهيز بطاقة الهوية؟',
