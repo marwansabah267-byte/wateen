@@ -1,45 +1,26 @@
 import * as Location from 'expo-location';
-import { CITIES } from '@/data/wateenData';
-import { normalizeArabic } from './arabic';
-
-/** أسماء إنجليزية شائعة يعيدها عكس الترميز الجغرافي */
-const CITY_ALIASES: Record<string, string[]> = {
-  'بغداد': ['baghdad'],
-  'البصرة': ['basra', 'basrah', 'البصره'],
-  'أربيل': ['erbil', 'arbil', 'hawler', 'اربيل', 'هەولێر'],
-  'النجف': ['najaf', 'an najaf'],
-  'كربلاء': ['karbala', 'kerbala', 'كربلا'],
-  'الموصل': ['mosul', 'al mawsil'],
-};
 
 export interface GpsResult {
   coords: { lat: number; lng: number };
-  city?: string;
-  district?: string;
+  /** وصف تقريبي من عكس الترميز (المدينة/الحي) إن توفّر */
+  area?: string;
 }
 
 export type GpsError = 'denied' | 'unavailable';
 
-const matches = (text: string, needle: string) => normalizeArabic(text.toLowerCase()).includes(normalizeArabic(needle.toLowerCase()));
-
-/** يحدد موقع المستخدم ويحاول مطابقته مع المدن والأحياء المغطّاة */
+/** يحدد موقع المستخدم الحالي، ويحاول استنتاج المنطقة لملء الحقل تلقائياً */
 export async function locateUser(): Promise<GpsResult | GpsError> {
   try {
     const perm = await Location.requestForegroundPermissionsAsync();
     if (perm.status !== 'granted') return 'denied';
-    const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+    const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
     const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
     const result: GpsResult = { coords };
     try {
       const [addr] = await Location.reverseGeocodeAsync({ latitude: coords.lat, longitude: coords.lng });
       if (addr) {
-        const hay = [addr.city, addr.subregion, addr.region].filter(Boolean).join(' ');
-        const city = CITIES.find((c) => matches(hay, c.name) || CITY_ALIASES[c.name]?.some((a) => matches(hay, a)));
-        if (city) {
-          result.city = city.name;
-          const dHay = [addr.district, addr.street, addr.name].filter(Boolean).join(' ');
-          result.district = city.districts.find((d) => matches(dHay, d));
-        }
+        const parts = [addr.city ?? addr.subregion ?? addr.region, addr.district ?? addr.street].filter(Boolean);
+        if (parts.length) result.area = [...new Set(parts)].join('، ');
       }
     } catch {
       // عكس الترميز غير متاح (مثل الويب) — نكتفي بالإحداثيات
@@ -49,3 +30,5 @@ export async function locateUser(): Promise<GpsResult | GpsError> {
     return 'unavailable';
   }
 }
+
+export const mapsLink = (lat: number, lng: number) => `https://maps.google.com/?q=${lat.toFixed(6)},${lng.toFixed(6)}`;

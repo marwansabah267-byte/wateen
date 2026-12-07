@@ -1,145 +1,247 @@
-// تخزين الحجوزات وطلبات الاتصال.
+// تخزين طلبات الخدمة والمستخدمين وطلبات الانضمام ورموز التحقق ورسائل التواصل.
 // الإنتاج: Turso/libSQL عبر HTTP (يعمل داخل Cloudflare Workers في EAS Hosting).
 // التطوير والاختبارات: ذاكرة مؤقتة تُمسح عند إعادة التشغيل.
 import { createClient, type Client } from '@libsql/client/web';
+import type { ApplicationStatus, OrderStatus, ServiceId } from '../data/nabd';
 
-export type BookingStatus = 'pending_payment' | 'confirmed' | 'cancelled' | 'completed';
-export type PaymentStatus = 'unpaid' | 'paid' | 'failed' | 'pay_on_visit';
-
-export interface BookingRow {
+export interface OrderRow {
   id: string;
-  userId: string;
-  itemIds: string[];
-  itemNames: string[];
-  visitDate: string;
-  visitHour: number | null;
-  express: boolean;
-  timeLabel: string;
-  city: string;
-  district: string;
-  street: string;
-  addressType: string;
-  accessNote: string | null;
+  /** معرّف الجهاز المجهول الذي أنشأ الطلب */
+  deviceId: string;
+  /** 9647XXXXXXXXX */
+  phone: string;
+  phoneVerified: boolean;
+  service: ServiceId;
+  items: string[];
+  patientName: string;
   lat: number | null;
   lng: number | null;
-  patientName: string;
-  patientPhone: string;
-  patientAge: number;
-  patientGender: 'm' | 'f';
-  nationalId: string | null;
-  medicalNotes: string | null;
-  sameGender: boolean;
-  paymentMethod: 'mada' | 'apple' | 'card' | 'cash';
-  coupon: string | null;
-  subtotal: number;
-  collectionFee: number;
-  expressFee: number;
-  discount: number;
-  vat: number;
-  total: number;
-  fastingHours: number;
-  status: BookingStatus;
-  paymentStatus: PaymentStatus;
-  providerInvoiceId: string | null;
-  paymentUrl: string | null;
-  paidAt: string | null;
+  area: string;
+  addressDesc: string;
+  notes: string | null;
+  preferredGender: 'any' | 'm' | 'f';
+  status: OrderStatus;
+  adminNote: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserRow {
+  phone: string;
+  name: string | null;
+  verified: boolean;
+  ordersCount: number;
+  firstSeen: string;
+  lastSeen: string;
+}
+
+export interface ApplicationRow {
+  id: string;
+  deviceId: string;
+  fullName: string;
+  gender: 'm' | 'f';
+  birthYear: number;
+  phone: string;
+  email: string | null;
+  governorate: string;
+  area: string;
+  specialty: string;
+  degree: string;
+  institution: string;
+  graduationYear: number;
+  licenseNo: string;
+  experienceYears: number;
+  workplace: string | null;
+  availability: string[];
+  hasTransport: boolean;
+  cvUrl: string | null;
+  about: string | null;
+  status: ApplicationStatus;
+  adminNote: string | null;
   createdAt: string;
 }
 
-export interface CallbackRow {
-  userId: string;
+export interface MessageRow {
+  id: string;
+  deviceId: string;
   name: string;
   phone: string;
-  preferred: 'now' | 'morning' | 'evening';
-  topic: string | null;
+  message: string;
+  createdAt: string;
 }
 
-export type BookingPatch = Partial<Pick<BookingRow, 'status' | 'paymentStatus' | 'providerInvoiceId' | 'paymentUrl' | 'paidAt'>>;
+export interface OtpRow {
+  phone: string;
+  codeHash: string;
+  expiresAt: string;
+  attempts: number;
+  /** عدد مرات الإرسال في النافذة الحالية وبدايتها */
+  sends: number;
+  windowStart: string;
+}
+
+export type OrderPatch = Partial<Pick<OrderRow, 'status' | 'adminNote'>>;
+export type ApplicationPatch = Partial<Pick<ApplicationRow, 'status' | 'adminNote'>>;
 
 export interface Store {
-  /** يعيد false إذا كان الرقم المرجعي مستخدماً */
-  insertBooking(row: BookingRow): Promise<boolean>;
-  getBooking(id: string): Promise<BookingRow | null>;
-  updateBooking(id: string, patch: BookingPatch): Promise<BookingRow | null>;
-  findByInvoice(invoiceId: string): Promise<BookingRow | null>;
-  listByUser(userId: string, limit: number): Promise<BookingRow[]>;
-  /** عدد الحجوزات غير الملغاة في نافذة مدينة/يوم/ساعة */
-  countSlot(city: string, date: string, hour: number): Promise<number>;
-  insertCallback(row: CallbackRow): Promise<void>;
-  /** عدد طلبات الاتصال من المستخدم منذ وقت معيّن (للحد من الإساءة) */
-  countCallbacksSince(userId: string, sinceIso: string): Promise<number>;
+  insertOrder(row: OrderRow): Promise<boolean>;
+  getOrder(id: string): Promise<OrderRow | null>;
+  updateOrder(id: string, patch: OrderPatch, now: string): Promise<OrderRow | null>;
+  listOrdersByDevice(deviceId: string, limit: number): Promise<OrderRow[]>;
+  listOrdersByPhone(phone: string, limit: number): Promise<OrderRow[]>;
+  listOrders(limit: number): Promise<OrderRow[]>;
+  countOrdersSince(key: { deviceId?: string; phone?: string }, sinceIso: string): Promise<number>;
+
+  upsertUser(u: { phone: string; name?: string | null; verified?: boolean; addOrder?: boolean }, now: string): Promise<void>;
+  listUsers(limit: number): Promise<UserRow[]>;
+
+  getOtp(phone: string): Promise<OtpRow | null>;
+  putOtp(row: OtpRow): Promise<void>;
+  deleteOtp(phone: string): Promise<void>;
+
+  insertApplication(row: ApplicationRow): Promise<void>;
+  updateApplication(id: string, patch: ApplicationPatch): Promise<ApplicationRow | null>;
+  listApplications(limit: number): Promise<ApplicationRow[]>;
+  countApplicationsSince(deviceId: string, sinceIso: string): Promise<number>;
+
+  insertMessage(row: MessageRow): Promise<void>;
+  listMessages(limit: number): Promise<MessageRow[]>;
+  countMessagesSince(deviceId: string, sinceIso: string): Promise<number>;
 }
+
+const byNewest = <T extends { createdAt: string }>(a: T, b: T) => (a.createdAt < b.createdAt ? 1 : -1);
 
 export class MemoryStore implements Store {
-  bookings = new Map<string, BookingRow>();
-  callbacks: (CallbackRow & { createdAt: string })[] = [];
+  orders = new Map<string, OrderRow>();
+  users = new Map<string, UserRow>();
+  otps = new Map<string, OtpRow>();
+  applications = new Map<string, ApplicationRow>();
+  messages: MessageRow[] = [];
 
-  async insertBooking(row: BookingRow) {
-    if (this.bookings.has(row.id)) return false;
-    if (row.providerInvoiceId && (await this.findByInvoice(row.providerInvoiceId))) return false;
-    this.bookings.set(row.id, structuredClone(row));
+  async insertOrder(row: OrderRow) {
+    if (this.orders.has(row.id)) return false;
+    this.orders.set(row.id, structuredClone(row));
     return true;
   }
-  async getBooking(id: string) {
-    const b = this.bookings.get(id);
-    return b ? structuredClone(b) : null;
+  async getOrder(id: string) {
+    const o = this.orders.get(id);
+    return o ? structuredClone(o) : null;
   }
-  async updateBooking(id: string, patch: BookingPatch) {
-    const b = this.bookings.get(id);
-    if (!b) return null;
-    Object.assign(b, patch);
-    return structuredClone(b);
+  async updateOrder(id: string, patch: OrderPatch, now: string) {
+    const o = this.orders.get(id);
+    if (!o) return null;
+    const next = { ...o, ...patch, updatedAt: now };
+    this.orders.set(id, next);
+    return structuredClone(next);
   }
-  async findByInvoice(invoiceId: string) {
-    for (const b of this.bookings.values()) if (b.providerInvoiceId === invoiceId) return structuredClone(b);
-    return null;
+  async listOrdersByDevice(deviceId: string, limit: number) {
+    return [...this.orders.values()].filter((o) => o.deviceId === deviceId).sort(byNewest).slice(0, limit).map((o) => structuredClone(o));
   }
-  async listByUser(userId: string, limit: number) {
-    return [...this.bookings.values()]
-      .filter((b) => b.userId === userId)
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .slice(0, limit)
-      .map((b) => structuredClone(b));
+  async listOrdersByPhone(phone: string, limit: number) {
+    return [...this.orders.values()].filter((o) => o.phone === phone).sort(byNewest).slice(0, limit).map((o) => structuredClone(o));
   }
-  async countSlot(city: string, date: string, hour: number) {
-    let n = 0;
-    for (const b of this.bookings.values()) if (b.city === city && b.visitDate === date && b.visitHour === hour && b.status !== 'cancelled') n++;
-    return n;
+  async listOrders(limit: number) {
+    return [...this.orders.values()].sort(byNewest).slice(0, limit).map((o) => structuredClone(o));
   }
-  async countCallbacksSince(userId: string, sinceIso: string) {
-    return this.callbacks.filter((c) => c.userId === userId && c.createdAt >= sinceIso).length;
+  async countOrdersSince(key: { deviceId?: string; phone?: string }, sinceIso: string) {
+    return [...this.orders.values()].filter(
+      (o) => o.createdAt >= sinceIso && ((key.deviceId && o.deviceId === key.deviceId) || (key.phone && o.phone === key.phone)),
+    ).length;
   }
-  async insertCallback(row: CallbackRow) {
-    this.callbacks.push({ ...row, createdAt: new Date().toISOString() });
+
+  async upsertUser(u: { phone: string; name?: string | null; verified?: boolean; addOrder?: boolean }, now: string) {
+    const cur = this.users.get(u.phone);
+    this.users.set(u.phone, {
+      phone: u.phone,
+      name: u.name ?? cur?.name ?? null,
+      verified: Boolean(cur?.verified || u.verified),
+      ordersCount: (cur?.ordersCount ?? 0) + (u.addOrder ? 1 : 0),
+      firstSeen: cur?.firstSeen ?? now,
+      lastSeen: now,
+    });
+  }
+  async listUsers(limit: number) {
+    return [...this.users.values()].sort((a, b) => (a.lastSeen < b.lastSeen ? 1 : -1)).slice(0, limit);
+  }
+
+  async getOtp(phone: string) {
+    const o = this.otps.get(phone);
+    return o ? { ...o } : null;
+  }
+  async putOtp(row: OtpRow) {
+    this.otps.set(row.phone, { ...row });
+  }
+  async deleteOtp(phone: string) {
+    this.otps.delete(phone);
+  }
+
+  async insertApplication(row: ApplicationRow) {
+    this.applications.set(row.id, structuredClone(row));
+  }
+  async updateApplication(id: string, patch: ApplicationPatch) {
+    const a = this.applications.get(id);
+    if (!a) return null;
+    const next = { ...a, ...patch };
+    this.applications.set(id, next);
+    return structuredClone(next);
+  }
+  async listApplications(limit: number) {
+    return [...this.applications.values()].sort(byNewest).slice(0, limit);
+  }
+  async countApplicationsSince(deviceId: string, sinceIso: string) {
+    return [...this.applications.values()].filter((a) => a.deviceId === deviceId && a.createdAt >= sinceIso).length;
+  }
+
+  async insertMessage(row: MessageRow) {
+    this.messages.push({ ...row });
+  }
+  async listMessages(limit: number) {
+    return [...this.messages].sort(byNewest).slice(0, limit);
+  }
+  async countMessagesSince(deviceId: string, sinceIso: string) {
+    return this.messages.filter((m) => m.deviceId === deviceId && m.createdAt >= sinceIso).length;
   }
 }
 
-// الأعمدة المفهرسة منفصلة، وبقية الحجز JSON في عمود data
-export const SCHEMA = [
-  `CREATE TABLE IF NOT EXISTS bookings (
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS orders (
     id TEXT PRIMARY KEY,
-    user_id TEXT NOT NULL,
-    city TEXT NOT NULL,
-    visit_date TEXT NOT NULL,
-    visit_hour INTEGER,
+    device_id TEXT NOT NULL,
+    phone TEXT NOT NULL,
     status TEXT NOT NULL,
-    provider_invoice_id TEXT UNIQUE,
     created_at TEXT NOT NULL,
     data TEXT NOT NULL
   )`,
-  `CREATE INDEX IF NOT EXISTS bookings_slot_idx ON bookings (city, visit_date, visit_hour, status)`,
-  `CREATE INDEX IF NOT EXISTS bookings_user_idx ON bookings (user_id, created_at)`,
-  `CREATE TABLE IF NOT EXISTS callback_requests (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id TEXT NOT NULL,
-    name TEXT NOT NULL,
-    phone TEXT NOT NULL,
-    preferred TEXT NOT NULL,
-    topic TEXT,
-    created_at TEXT NOT NULL
+  `CREATE INDEX IF NOT EXISTS orders_device_idx ON orders (device_id, created_at)`,
+  `CREATE INDEX IF NOT EXISTS orders_phone_idx ON orders (phone, created_at)`,
+  `CREATE INDEX IF NOT EXISTS orders_created_idx ON orders (created_at)`,
+  `CREATE TABLE IF NOT EXISTS users (
+    phone TEXT PRIMARY KEY,
+    last_seen TEXT NOT NULL,
+    data TEXT NOT NULL
   )`,
-  `CREATE INDEX IF NOT EXISTS callback_user_idx ON callback_requests (user_id, created_at)`,
+  `CREATE TABLE IF NOT EXISTS otp_codes (
+    phone TEXT PRIMARY KEY,
+    data TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS applications (
+    id TEXT PRIMARY KEY,
+    device_id TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    data TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS applications_device_idx ON applications (device_id, created_at)`,
+  `CREATE TABLE IF NOT EXISTS messages (
+    id TEXT PRIMARY KEY,
+    device_id TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    data TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS messages_device_idx ON messages (device_id, created_at)`,
 ];
+
+type Row = Record<string, unknown>;
+const parse = <T>(r: Row | undefined): T | null => (r ? (JSON.parse(String(r.data)) as T) : null);
 
 export class LibsqlStore implements Store {
   private ready: Promise<unknown> | null = null;
@@ -149,75 +251,121 @@ export class LibsqlStore implements Store {
     this.ready ??= this.db.batch(SCHEMA, 'write');
     return this.ready;
   }
-
-  private parse(r: Record<string, unknown> | undefined): BookingRow | null {
-    return r ? (JSON.parse(String(r.data)) as BookingRow) : null;
+  private async all<T>(sql: string, args: (string | number | null)[]) {
+    await this.init();
+    const rs = await this.db.execute({ sql, args });
+    return rs.rows.map((r) => parse<T>(r as Row)!);
+  }
+  private async count(sql: string, args: (string | number)[]) {
+    await this.init();
+    const rs = await this.db.execute({ sql, args });
+    return Number(rs.rows[0]?.n ?? 0);
   }
 
-  private write(row: BookingRow, verb: 'INSERT' | 'REPLACE') {
-    return this.db.execute({
-      sql: `${verb === 'INSERT' ? 'INSERT' : 'INSERT OR REPLACE'} INTO bookings (id, user_id, city, visit_date, visit_hour, status, provider_invoice_id, created_at, data) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      args: [row.id, row.userId, row.city, row.visitDate, row.visitHour, row.status, row.providerInvoiceId, row.createdAt, JSON.stringify(row)],
-    });
-  }
-
-  async insertBooking(row: BookingRow) {
+  async insertOrder(row: OrderRow) {
     await this.init();
     try {
-      await this.write(row, 'INSERT');
+      await this.db.execute({
+        sql: 'INSERT INTO orders (id, device_id, phone, status, created_at, data) VALUES (?, ?, ?, ?, ?, ?)',
+        args: [row.id, row.deviceId, row.phone, row.status, row.createdAt, JSON.stringify(row)],
+      });
       return true;
     } catch (e) {
       if (/UNIQUE|constraint/i.test(String(e))) return false;
       throw e;
     }
   }
-  async getBooking(id: string) {
-    await this.init();
-    const rs = await this.db.execute({ sql: 'SELECT data FROM bookings WHERE id = ?', args: [id] });
-    return this.parse(rs.rows[0]);
+  async getOrder(id: string) {
+    return (await this.all<OrderRow>('SELECT data FROM orders WHERE id = ?', [id]))[0] ?? null;
   }
-  async updateBooking(id: string, patch: BookingPatch) {
-    const b = await this.getBooking(id);
-    if (!b) return null;
-    const next = { ...b, ...patch };
-    await this.write(next, 'REPLACE');
+  async updateOrder(id: string, patch: OrderPatch, now: string) {
+    const o = await this.getOrder(id);
+    if (!o) return null;
+    const next = { ...o, ...patch, updatedAt: now };
+    await this.db.execute({ sql: 'UPDATE orders SET status = ?, data = ? WHERE id = ?', args: [next.status, JSON.stringify(next), id] });
     return next;
   }
-  async findByInvoice(invoiceId: string) {
-    await this.init();
-    const rs = await this.db.execute({ sql: 'SELECT data FROM bookings WHERE provider_invoice_id = ?', args: [invoiceId] });
-    return this.parse(rs.rows[0]);
+  listOrdersByDevice(deviceId: string, limit: number) {
+    return this.all<OrderRow>('SELECT data FROM orders WHERE device_id = ? ORDER BY created_at DESC LIMIT ?', [deviceId, limit]);
   }
-  async listByUser(userId: string, limit: number) {
-    await this.init();
-    const rs = await this.db.execute({
-      sql: 'SELECT data FROM bookings WHERE user_id = ? ORDER BY created_at DESC LIMIT ?',
-      args: [userId, limit],
+  listOrdersByPhone(phone: string, limit: number) {
+    return this.all<OrderRow>('SELECT data FROM orders WHERE phone = ? ORDER BY created_at DESC LIMIT ?', [phone, limit]);
+  }
+  listOrders(limit: number) {
+    return this.all<OrderRow>('SELECT data FROM orders ORDER BY created_at DESC LIMIT ?', [limit]);
+  }
+  countOrdersSince(key: { deviceId?: string; phone?: string }, sinceIso: string) {
+    return this.count('SELECT COUNT(*) AS n FROM orders WHERE created_at >= ? AND (device_id = ? OR phone = ?)', [
+      sinceIso,
+      key.deviceId ?? '-',
+      key.phone ?? '-',
+    ]);
+  }
+
+  async upsertUser(u: { phone: string; name?: string | null; verified?: boolean; addOrder?: boolean }, now: string) {
+    const cur = (await this.all<UserRow>('SELECT data FROM users WHERE phone = ?', [u.phone]))[0];
+    const next: UserRow = {
+      phone: u.phone,
+      name: u.name ?? cur?.name ?? null,
+      verified: Boolean(cur?.verified || u.verified),
+      ordersCount: (cur?.ordersCount ?? 0) + (u.addOrder ? 1 : 0),
+      firstSeen: cur?.firstSeen ?? now,
+      lastSeen: now,
+    };
+    await this.db.execute({
+      sql: 'INSERT OR REPLACE INTO users (phone, last_seen, data) VALUES (?, ?, ?)',
+      args: [u.phone, now, JSON.stringify(next)],
     });
-    return rs.rows.map((r) => this.parse(r)!);
   }
-  async countSlot(city: string, date: string, hour: number) {
+  listUsers(limit: number) {
+    return this.all<UserRow>('SELECT data FROM users ORDER BY last_seen DESC LIMIT ?', [limit]);
+  }
+
+  async getOtp(phone: string) {
+    return (await this.all<OtpRow>('SELECT data FROM otp_codes WHERE phone = ?', [phone]))[0] ?? null;
+  }
+  async putOtp(row: OtpRow) {
     await this.init();
-    const rs = await this.db.execute({
-      sql: "SELECT COUNT(*) AS n FROM bookings WHERE city = ? AND visit_date = ? AND visit_hour = ? AND status <> 'cancelled'",
-      args: [city, date, hour],
-    });
-    return Number(rs.rows[0]?.n ?? 0);
+    await this.db.execute({ sql: 'INSERT OR REPLACE INTO otp_codes (phone, data) VALUES (?, ?)', args: [row.phone, JSON.stringify(row)] });
   }
-  async countCallbacksSince(userId: string, sinceIso: string) {
+  async deleteOtp(phone: string) {
     await this.init();
-    const rs = await this.db.execute({
-      sql: 'SELECT COUNT(*) AS n FROM callback_requests WHERE user_id = ? AND created_at >= ?',
-      args: [userId, sinceIso],
-    });
-    return Number(rs.rows[0]?.n ?? 0);
+    await this.db.execute({ sql: 'DELETE FROM otp_codes WHERE phone = ?', args: [phone] });
   }
-  async insertCallback(row: CallbackRow) {
+
+  async insertApplication(row: ApplicationRow) {
     await this.init();
     await this.db.execute({
-      sql: 'INSERT INTO callback_requests (user_id, name, phone, preferred, topic, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-      args: [row.userId, row.name, row.phone, row.preferred, row.topic, new Date().toISOString()],
+      sql: 'INSERT INTO applications (id, device_id, created_at, data) VALUES (?, ?, ?, ?)',
+      args: [row.id, row.deviceId, row.createdAt, JSON.stringify(row)],
     });
+  }
+  async updateApplication(id: string, patch: ApplicationPatch) {
+    const a = (await this.all<ApplicationRow>('SELECT data FROM applications WHERE id = ?', [id]))[0];
+    if (!a) return null;
+    const next = { ...a, ...patch };
+    await this.db.execute({ sql: 'UPDATE applications SET data = ? WHERE id = ?', args: [JSON.stringify(next), id] });
+    return next;
+  }
+  listApplications(limit: number) {
+    return this.all<ApplicationRow>('SELECT data FROM applications ORDER BY created_at DESC LIMIT ?', [limit]);
+  }
+  countApplicationsSince(deviceId: string, sinceIso: string) {
+    return this.count('SELECT COUNT(*) AS n FROM applications WHERE device_id = ? AND created_at >= ?', [deviceId, sinceIso]);
+  }
+
+  async insertMessage(row: MessageRow) {
+    await this.init();
+    await this.db.execute({
+      sql: 'INSERT INTO messages (id, device_id, created_at, data) VALUES (?, ?, ?, ?)',
+      args: [row.id, row.deviceId, row.createdAt, JSON.stringify(row)],
+    });
+  }
+  listMessages(limit: number) {
+    return this.all<MessageRow>('SELECT data FROM messages ORDER BY created_at DESC LIMIT ?', [limit]);
+  }
+  countMessagesSince(deviceId: string, sinceIso: string) {
+    return this.count('SELECT COUNT(*) AS n FROM messages WHERE device_id = ? AND created_at >= ?', [deviceId, sinceIso]);
   }
 }
 
@@ -233,7 +381,7 @@ export function getStore(): Store {
     if (process.env.NODE_ENV === 'production' && process.env.ALLOW_MEMORY_STORE !== '1') {
       throw new Error('TURSO_DATABASE_URL is not set');
     }
-    console.warn('[wateen] TURSO_DATABASE_URL غير مضبوط: الحجوزات في الذاكرة فقط (للتطوير)');
+    console.warn('[nabd] TURSO_DATABASE_URL غير مضبوط: البيانات في الذاكرة فقط (للتطوير)');
     shared = new MemoryStore();
   }
   return shared;

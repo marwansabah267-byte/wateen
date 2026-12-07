@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "وتين",
+    "name": "نبض+",
     "slug": "wateen",
     "version": "1.3.0",
     "orientation": "portrait",
@@ -11,8 +11,6 @@
       "bundleIdentifier": "health.wateen.app",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "نستخدم موقعك لتحديد عنوان الزيارة المنزلية بدقة.",
-        "NSCalendarsUsageDescription": "نضيف موعد زيارتك إلى تقويم جوالك مع تذكير قبل الموعد.",
-        "NSCalendarsFullAccessUsageDescription": "نضيف موعد زيارتك إلى تقويم جوالك مع تذكير قبل الموعد.",
         "CFBundleDevelopmentRegion": "ar",
         "CFBundleAllowMixedLocalizations": true,
         "ExpoLocalization_forcesRTL": true,
@@ -27,7 +25,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0F172A",
+        "backgroundColor": "#0A4F86",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -60,7 +58,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 180,
-          "backgroundColor": "#0F172A"
+          "backgroundColor": "#0A4F86"
         }
       ],
       [
@@ -73,13 +71,6 @@
           "isIosBackgroundLocationEnabled": false,
           "isAndroidBackgroundLocationEnabled": false,
           "locationFullAccuracyPermission": "نحتاج موقعك الدقيق لتحديد عنوان الزيارة المنزلية بدقة."
-        }
-      ],
-      [
-        "expo-calendar",
-        {
-          "calendarPermission": "نضيف موعد زيارتك إلى تقويم جوالك مع تذكير قبل الموعد.",
-          "remindersPermission": false
         }
       ],
       "expo-localization",

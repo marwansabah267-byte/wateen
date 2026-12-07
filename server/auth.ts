@@ -52,3 +52,39 @@ export async function userFromRequest(req: Request): Promise<string | null> {
   const expected = await sign(`v1.${parts[1]}`);
   return constantTimeEqual(parts[2], expected) ? parts[1] : null;
 }
+
+/* ============================ هوية الهاتف الموثّق ============================ */
+
+const PHONE_RE = /^9647\d{9}$/;
+const PHONE_TTL_DAYS = 30;
+
+/** رمز يربط الجهاز برقم هاتف تم التحقق منه برمز واتساب (صالح 30 يوماً) */
+export async function issuePhoneSession(deviceId: string, phone: string, now = new Date()): Promise<string> {
+  const exp = Math.floor(now.getTime() / 1000) + PHONE_TTL_DAYS * 86400;
+  const payload = `p1.${deviceId}.${phone}.${exp}`;
+  return `${payload}.${await sign(payload)}`;
+}
+
+export interface Identity {
+  deviceId: string;
+  /** رقم موثّق، أو null لجلسة جهاز مجهولة */
+  phone: string | null;
+}
+
+/** يقبل رمز الجهاز (v1) أو رمز الهاتف الموثّق (p1) */
+export async function identify(req: Request, now = new Date()): Promise<Identity | null> {
+  const token = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '') ?? '';
+  const parts = token.split('.');
+  if (parts[0] === 'v1') {
+    const deviceId = await userFromRequest(req);
+    return deviceId ? { deviceId, phone: null } : null;
+  }
+  if (parts.length !== 5 || parts[0] !== 'p1' || !USER_RE.test(parts[1]) || !PHONE_RE.test(parts[2]) || !/^\d+$/.test(parts[3])) return null;
+  const expected = await sign(parts.slice(0, 4).join('.'));
+  if (!constantTimeEqual(parts[4], expected)) return null;
+  if (Number(parts[3]) * 1000 < now.getTime()) return null;
+  return { deviceId: parts[1], phone: parts[2] };
+}
+
+/** تجزئة ذات مفتاح (لرموز التحقق) حتى لا تُخزَّن الرموز نصاً صريحاً */
+export const keyedHash = (value: string) => sign(`otp.${value}`);

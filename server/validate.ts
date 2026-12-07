@@ -1,49 +1,14 @@
-// تحقق الخادم من طلب الحجز. لا يثق بأي قيمة من العميل: الأسعار تُحسب من الكتالوج والمواعيد بتوقيت بغداد (UTC+3).
-import { CATALOG, CITIES, PRICING } from './catalog';
-import { computeTotals, parseCoupon, slotHoursForDay, type CouponCode, type ServerTotals } from './pricing';
-
-export interface BookingInput {
-  itemIds: string[];
-  express: boolean;
-  date: string; // YYYY-MM-DD
-  hour: number | null;
-  city: string;
-  district: string;
-  street: string;
-  building?: string;
-  addressType: 'home' | 'work' | 'other';
-  accessNote?: string;
-  gps?: { lat: number; lng: number } | null;
-  name: string;
-  phone: string;
-  age: number;
-  gender: 'm' | 'f';
-  nationalId?: string;
-  medicalNotes?: string;
-  sameGender: boolean;
-  payment: 'mada' | 'apple' | 'card' | 'cash';
-  coupon: CouponCode | null;
-  returnUrl?: string;
-}
-
-export interface Planned {
-  input: BookingInput;
-  totals: ServerTotals;
-  visitDate: string;
-  timeLabel: string;
-}
-
-const RIYADH_OFFSET_MS = 3 * 3600_000; // العراق بلا توقيت صيفي (UTC+3)
-const pad = (n: number) => String(n).padStart(2, '0');
-
-/** التاريخ والساعة الحاليان بتوقيت بغداد (UTC+3) */
-export function riyadhNow(now = new Date()) {
-  const r = new Date(now.getTime() + RIYADH_OFFSET_MS);
-  return { date: `${r.getUTCFullYear()}-${pad(r.getUTCMonth() + 1)}-${pad(r.getUTCDate())}`, hour: r.getUTCHours(), ms: r.getTime() };
-}
-
-const hour12 = (h: number) => `${pad(((h + 11) % 12) + 1)}:00 ${h < 12 ? 'ص' : 'م'}`;
-const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+// التحقق من مدخلات API. كل خطأ يحمل اسم الحقل ورسالة عربية جاهزة للعرض.
+import {
+  AVAILABILITY,
+  DEGREES,
+  GOVERNORATES,
+  SERVICES,
+  SPECIALTIES,
+  isServiceId,
+  normalizeIraqiPhone,
+  type ServiceId,
+} from '../data/nabd';
 
 export class ValidationError extends Error {
   constructor(public field: string, message: string) {
@@ -51,113 +16,168 @@ export class ValidationError extends Error {
   }
 }
 
-/** يحوّل الجسم الخام إلى طلب سليم أو يرمي ValidationError برسالة عربية */
-export function planBooking(raw: unknown, now = new Date(), opts: { allowOnline?: boolean } = {}): Planned {
-  const b = (raw ?? {}) as Record<string, unknown>;
-  const fail = (field: string, msg: string): never => {
-    throw new ValidationError(field, msg);
-  };
+type Rec = Record<string, unknown>;
+const asRec = (v: unknown): Rec => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Rec) : {});
+/** نص منظّف: يحذف محارف التحكم ويقصّ الفراغات */
+const str = (v: unknown, max: number) =>
+  typeof v === 'string'
+    ? v
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+        .trim()
+        .slice(0, max)
+    : '';
 
-  // الخدمات
-  const itemIds = Array.isArray(b.itemIds) ? [...new Set(b.itemIds.filter((x): x is string => typeof x === 'string'))] : [];
-  if (!itemIds.length) fail('items', 'اختر خدمة واحدة على الأقل');
-  if (itemIds.length > 20) fail('items', 'عدد الخدمات كبير جداً');
-  for (const id of itemIds) if (!CATALOG[id]) fail('items', 'إحدى الخدمات المختارة لم تعد متاحة');
+export function requirePhone(v: unknown, field = 'phone'): string {
+  const p = normalizeIraqiPhone(str(v, 30));
+  if (!p) throw new ValidationError(field, 'أدخل رقم هاتف عراقي صحيح يبدأ بـ 07 (11 رقماً)');
+  return p;
+}
 
-  // الموقع
-  const city = str(b.city, 40);
-  const district = str(b.district, 40);
-  if (!CITIES[city]) fail('city', 'المدينة خارج نطاق التغطية');
-  if (!CITIES[city].includes(district)) fail('district', 'الحي خارج نطاق التغطية');
-  const street = str(b.street, 120);
-  if (street.length < 3) fail('street', 'أدخل اسم الشارع (3 أحرف على الأقل)');
-  const addressType = (['home', 'work', 'other'] as const).find((t) => t === b.addressType) ?? 'home';
-  let gps: BookingInput['gps'] = null;
-  const g = b.gps as { lat?: unknown; lng?: unknown } | null | undefined;
-  if (g && typeof g.lat === 'number' && typeof g.lng === 'number' && Math.abs(g.lat) <= 90 && Math.abs(g.lng) <= 180) gps = { lat: g.lat, lng: g.lng };
+const requireName = (v: unknown, field: string, label: string) => {
+  const n = str(v, 80).replace(/\s+/g, ' ');
+  if (n.length < 3 || !/[\p{L}]/u.test(n)) throw new ValidationError(field, `أدخل ${label}`);
+  return n;
+};
 
-  // الموعد
-  const express = b.express === true;
-  const rn = riyadhNow(now);
-  let visitDate: string;
-  let hour: number | null = null;
-  if (express) {
-    if (rn.hour < PRICING.EXPRESS_FROM_HOUR || rn.hour >= PRICING.EXPRESS_TO_HOUR) fail('time', 'الزيارة العاجلة متاحة من 6 صباحاً حتى 10 مساءً');
-    visitDate = rn.date;
-  } else {
-    visitDate = str(b.date, 10);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(visitDate)) fail('date', 'اختر يوم الزيارة');
-    const days = Math.round((Date.parse(`${visitDate}T00:00:00Z`) - Date.parse(`${rn.date}T00:00:00Z`)) / 86400_000);
-    if (!(days >= 0 && days < PRICING.BOOKING_DAYS_AHEAD)) fail('date', 'اختر يوماً خلال الأسبوعين القادمين');
-    hour = typeof b.hour === 'number' && Number.isInteger(b.hour) ? b.hour : -1;
-    const dayIdx = new Date(`${visitDate}T00:00:00Z`).getUTCDay();
-    const open = slotHoursForDay(dayIdx);
-    if (!open.length) fail('date', 'لا نستقبل الحجوزات في هذا اليوم');
-    if (!open.includes(hour)) fail('time', 'اختر النافذة الزمنية المناسبة');
-    if (days === 0 && hour <= rn.hour + 1) fail('time', 'هذا الموعد لم يعد متاحاً، اختر موعداً آخر');
+export interface OrderInput {
+  service: ServiceId;
+  items: string[];
+  phone: string;
+  patientName: string;
+  lat: number | null;
+  lng: number | null;
+  area: string;
+  addressDesc: string;
+  notes: string | null;
+  preferredGender: 'any' | 'm' | 'f';
+}
+
+export function parseOrder(body: unknown): OrderInput {
+  const b = asRec(body);
+  if (!isServiceId(b.service)) throw new ValidationError('service', 'اختر الخدمة المطلوبة');
+  const allowed = new Set(SERVICES[b.service].items);
+  const items = Array.isArray(b.items) ? [...new Set(b.items.filter((x): x is string => typeof x === 'string' && allowed.has(x)))] : [];
+  const phone = requirePhone(b.phone);
+  const patientName = requireName(b.patientName, 'patientName', 'اسم المريض');
+
+  let lat: number | null = null;
+  let lng: number | null = null;
+  if (b.lat !== undefined && b.lat !== null) {
+    lat = Number(b.lat);
+    lng = Number(b.lng);
+    // حدود تقريبية للعراق
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 28.5 || lat > 37.8 || lng < 38.5 || lng > 49) {
+      throw new ValidationError('location', 'الموقع المحدّد خارج العراق، حدّد موقعك من جديد أو اكتب العنوان');
+    }
   }
+  const area = str(b.area, 80);
+  if (area.length < 2) throw new ValidationError('area', 'اكتب المدينة والمنطقة');
+  const addressDesc = str(b.addressDesc, 400);
+  if (addressDesc.length < 6) throw new ValidationError('addressDesc', 'صف العنوان بدقة (أقرب نقطة دالة، رقم الدار، الطابق)');
+  const notes = str(b.notes, 600) || null;
+  const g = b.preferredGender;
+  const preferredGender = g === 'm' || g === 'f' ? g : 'any';
+  return { service: b.service, items, phone, patientName, lat, lng, area, addressDesc, notes, preferredGender };
+}
 
-  // المريض
-  const name = str(b.name, 80);
-  if (name.split(/\s+/).filter(Boolean).length < 2 || name.length < 5) fail('name', 'أدخل الاسم الثنائي على الأقل');
-  const phone = str(b.phone, 11);
-  if (!/^07\d{9}$/.test(phone)) fail('phone', 'رقم الجوال يجب أن يبدأ بـ 07 ويتكوّن من 11 رقماً');
-  const age = typeof b.age === 'number' ? b.age : Number(b.age);
-  if (!Number.isInteger(age) || age < 0 || age > 120) fail('age', 'أدخل عمراً صحيحاً بين 0 و120');
-  const maxAge = Math.min(...itemIds.map((id) => CATALOG[id].maxAge ?? Infinity));
-  if (age > maxAge) fail('age', `زيارة طبيب الأطفال مخصصة لعمر ${maxAge} سنة فأقل`);
-  const gender = b.gender === 'm' || b.gender === 'f' ? b.gender : fail('gender', 'حدّد الجنس');
-  const nationalId = str(b.nationalId, 14);
-  if (nationalId && !/^\d{8,14}$/.test(nationalId)) fail('nationalId', 'رقم البطاقة الوطنية يتكوّن من 8 إلى 14 رقماً');
+export interface ApplicationInput {
+  fullName: string;
+  gender: 'm' | 'f';
+  birthYear: number;
+  phone: string;
+  email: string | null;
+  governorate: string;
+  area: string;
+  specialty: string;
+  degree: string;
+  institution: string;
+  graduationYear: number;
+  licenseNo: string;
+  experienceYears: number;
+  workplace: string | null;
+  availability: string[];
+  hasTransport: boolean;
+  cvUrl: string | null;
+  about: string | null;
+}
 
-  // الدفع والخصم
-  // الدفع عند الزيارة افتراضياً؛ الدفع الإلكتروني يُفعَّل فقط بالمتغير ONLINE_PAYMENTS=1 (بوابة تدعم الدينار)
-  const methods = opts.allowOnline ? (['mada', 'apple', 'card', 'cash'] as const) : (['cash'] as const);
-  const payment = methods.find((p) => p === b.payment) ?? fail('payment', opts.allowOnline ? 'اختر طريقة الدفع' : 'الدفع متاح نقداً عند الزيارة فقط');
-  const subtotal = itemIds.reduce((s, id) => s + CATALOG[id].price, 0);
-  const coupon = parseCoupon(b.coupon, subtotal);
-  if (!coupon.ok) fail('coupon', coupon.error);
-  const couponCode = coupon.ok ? coupon.code : null;
+const oneOf = <T extends readonly string[]>(list: T, v: unknown, field: string, msg: string): T[number] => {
+  if (typeof v !== 'string' || !(list as readonly string[]).includes(v)) throw new ValidationError(field, msg);
+  return v as T[number];
+};
 
-  const input: BookingInput = {
-    itemIds,
-    express,
-    date: visitDate,
-    hour,
-    city,
-    district,
-    street,
-    building: str(b.building, 80) || undefined,
-    addressType,
-    accessNote: str(b.accessNote, 200) || undefined,
-    gps,
-    name,
-    phone,
-    age,
-    gender,
-    nationalId: nationalId || undefined,
-    medicalNotes: str(b.medicalNotes, 400) || undefined,
-    sameGender: b.sameGender === true,
-    payment,
-    coupon: couponCode,
-    returnUrl: str(b.returnUrl, 300) || undefined,
-  };
+export function parseApplication(body: unknown, now: Date): ApplicationInput {
+  const b = asRec(body);
+  const fullName = requireName(b.fullName, 'fullName', 'الاسم الثلاثي');
+  if (fullName.split(' ').length < 3) throw new ValidationError('fullName', 'أدخل الاسم الثلاثي');
+  if (b.gender !== 'm' && b.gender !== 'f') throw new ValidationError('gender', 'اختر الجنس');
+  const year = now.getUTCFullYear();
+  const birthYear = Number(b.birthYear);
+  if (!Number.isInteger(birthYear) || birthYear < year - 75 || birthYear > year - 18) {
+    throw new ValidationError('birthYear', 'أدخل سنة ميلاد صحيحة (العمر 18 سنة فأكثر)');
+  }
+  const phone = requirePhone(b.phone);
+  const emailRaw = str(b.email, 120);
+  if (emailRaw && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw)) throw new ValidationError('email', 'البريد الإلكتروني غير صحيح');
+  const governorate = oneOf(GOVERNORATES, b.governorate, 'governorate', 'اختر المحافظة');
+  const area = str(b.area, 80);
+  if (area.length < 2) throw new ValidationError('area', 'اكتب المنطقة أو القضاء');
+  const specialty = oneOf(SPECIALTIES, b.specialty, 'specialty', 'اختر التخصص');
+  const degree = oneOf(DEGREES, b.degree, 'degree', 'اختر الشهادة');
+  const institution = str(b.institution, 120);
+  if (institution.length < 3) throw new ValidationError('institution', 'اكتب اسم الكلية أو المعهد');
+  const graduationYear = Number(b.graduationYear);
+  if (!Number.isInteger(graduationYear) || graduationYear < year - 60 || graduationYear > year) {
+    throw new ValidationError('graduationYear', 'أدخل سنة تخرّج صحيحة');
+  }
+  const licenseNo = str(b.licenseNo, 40);
+  if (licenseNo.length < 3) throw new ValidationError('licenseNo', 'أدخل رقم إجازة ممارسة المهنة أو رقم الهوية النقابية');
+  const experienceYears = Number(b.experienceYears);
+  if (!Number.isInteger(experienceYears) || experienceYears < 0 || experienceYears > 60) {
+    throw new ValidationError('experienceYears', 'أدخل عدد سنوات الخبرة');
+  }
+  const availability = Array.isArray(b.availability)
+    ? [...new Set(b.availability.filter((x): x is string => typeof x === 'string' && (AVAILABILITY as readonly string[]).includes(x)))]
+    : [];
+  if (!availability.length) throw new ValidationError('availability', 'اختر وقتاً واحداً على الأقل يناسبك للعمل');
+  const cvRaw = str(b.cvUrl, 400);
+  if (cvRaw && !/^https:\/\/\S+$/i.test(cvRaw)) throw new ValidationError('cvUrl', 'رابط السيرة الذاتية يجب أن يبدأ بـ https://');
+  if (b.consent !== true) throw new ValidationError('consent', 'يجب الإقرار بصحة المعلومات والموافقة على الشروط');
   return {
-    input,
-    totals: computeTotals(itemIds, express, couponCode),
-    visitDate,
-    timeLabel: express ? 'زيارة عاجلة — خلال 90 دقيقة' : `${hour12(hour as number)} – ${hour12((hour as number) + 1)}`,
+    fullName,
+    gender: b.gender,
+    birthYear,
+    phone,
+    email: emailRaw || null,
+    governorate,
+    area,
+    specialty,
+    degree,
+    institution,
+    graduationYear,
+    licenseNo,
+    experienceYears,
+    workplace: str(b.workplace, 120) || null,
+    availability,
+    hasTransport: b.hasTransport === true,
+    cvUrl: cvRaw || null,
+    about: str(b.about, 800) || null,
   };
 }
 
-/** رقم مرجعي بتاريخ الرياض */
-export function newReference(now = new Date()): string {
-  const d = riyadhNow(now).date.replace(/-/g, '').slice(2);
-  return `WT-${d}-${Math.floor(10000 + Math.random() * 90000)}`;
+export function parseMessage(body: unknown) {
+  const b = asRec(body);
+  const name = requireName(b.name, 'name', 'اسمك');
+  const phone = requirePhone(b.phone);
+  const message = str(b.message, 1000);
+  if (message.length < 5) throw new ValidationError('message', 'اكتب رسالتك');
+  return { name, phone, message };
 }
 
-/** يمنع إعادة التوجيه المفتوحة: رابط العودة بعد الدفع يجب أن يبدأ بأحد البادئات المسموحة */
-export function safeReturnUrl(url: string | undefined, allowedPrefixes: string[]): string | null {
-  if (!url) return null;
-  return allowedPrefixes.some((p) => p && url.startsWith(p)) ? url : null;
+/** رقم مرجعي قصير سهل القراءة على الهاتف: NB-7K2Q9D */
+export function newReference(prefix = 'NB'): string {
+  const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const buf = new Uint8Array(6);
+  crypto.getRandomValues(buf);
+  return `${prefix}-${[...buf].map((n) => alphabet[n % alphabet.length]).join('')}`;
 }

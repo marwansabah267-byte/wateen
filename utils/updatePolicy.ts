@@ -4,7 +4,7 @@
 export const UPDATE_CHECK_INTERVAL_MS = 30 * 60_000;
 
 /** مسارات لا نقترح فيها إعادة التشغيل: الحجز والدفع (عملية جارية قد تضيع) */
-const BUSY_ROUTES = [/^\/booking(\/|$)/, /^\/payment-result(\/|$)/];
+const BUSY_ROUTES = [/^\/book(\/|$)/, /^\/join(\/|$)/];
 
 export function isBusyRoute(pathname: string | null | undefined): boolean {
   if (!pathname) return false;

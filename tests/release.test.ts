@@ -14,12 +14,12 @@ test('عنوان الخادم: نسخ الإصدار لا تقع في الوضع
   assert.equal(resolveApiBase('same-origin', 'android', false), PRODUCTION_API_URL);
 });
 
-test('التحديثات: لا اقتراح لإعادة التشغيل أثناء الحجز أو الدفع', () => {
-  assert.ok(isBusyRoute('/booking'));
-  assert.ok(isBusyRoute('/payment-result'));
+test('التحديثات: لا اقتراح لإعادة التشغيل أثناء الطلب أو تعبئة نموذج الانضمام', () => {
+  assert.ok(isBusyRoute('/book'));
+  assert.ok(isBusyRoute('/join'));
   assert.ok(!isBusyRoute('/'));
-  assert.ok(!isBusyRoute('/bookings-history'));
-  assert.ok(!shouldPromptRestart({ pending: true, dismissed: false, pathname: '/booking' }));
+  assert.ok(!isBusyRoute('/blog'));
+  assert.ok(!shouldPromptRestart({ pending: true, dismissed: false, pathname: '/book' }));
   assert.ok(shouldPromptRestart({ pending: true, dismissed: false, pathname: '/services' }));
   assert.ok(!shouldPromptRestart({ pending: true, dismissed: true, pathname: '/' }));
   assert.ok(!shouldPromptRestart({ pending: false, dismissed: false, pathname: '/' }));

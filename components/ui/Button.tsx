@@ -3,12 +3,15 @@ import { colors } from '@/constants/theme';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
-type Variant = 'primary' | 'mint' | 'outline' | 'ghost' | 'soft';
+type Variant = 'primary' | 'brand' | 'mint' | 'light' | 'glass' | 'outline' | 'ghost' | 'soft';
 type Size = 'sm' | 'md' | 'lg';
 
 const VARIANTS: Record<Variant, { box: string; text: string; icon: string }> = {
   primary: { box: 'bg-navy-900', text: 'text-white', icon: colors.white },
-  mint: { box: 'bg-mint-500', text: 'text-white', icon: colors.white },
+  brand: { box: 'bg-brand-600', text: 'text-white', icon: colors.white },
+  mint: { box: 'bg-mint-600', text: 'text-white', icon: colors.white },
+  light: { box: 'bg-white', text: 'text-brand-700', icon: colors.brand[700] },
+  glass: { box: 'border border-white/40 bg-white/10', text: 'text-white', icon: colors.white },
   outline: { box: 'border border-slate-200 bg-white', text: 'text-navy-900', icon: colors.navy[900] },
   ghost: { box: 'bg-transparent', text: 'text-navy-900', icon: colors.navy[900] },
   soft: { box: 'bg-mint-50', text: 'text-mint-700', icon: colors.mint[700] },
@@ -58,7 +61,7 @@ export function Button({
       {...rest}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'outline' ? colors.navy[900] : colors.white} />
+        <ActivityIndicator color={variant === 'outline' || variant === 'light' ? colors.navy[900] : colors.white} />
       ) : (
         <View className="flex-row items-center gap-2">
           {icon && <Icon name={icon} size={s.icon} color={off ? colors.slate[400] : v.icon} />}
