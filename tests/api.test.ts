@@ -120,3 +120,27 @@ test('طلب اتصال: تحقق من الحقول', async () => {
   assert.equal((await H.requestCallback(req(token, { name: 'سارة', phone: '07701234567', preferred: 'now' }, url), d)).status, 201);
   assert.equal(store.callbacks.length, 1);
 });
+
+test('حد يومي: الحجوزات وطلبات الاتصال من نفس الجهاز', async () => {
+  const { d } = deps();
+  ENV.SLOT_CAPACITY = '99';
+  ENV.MAX_BOOKINGS_PER_DAY = '2';
+  try {
+    const { token } = await issueSession();
+    assert.equal((await H.createBooking(req(token, body('cash', 9)), d)).status, 201);
+    assert.equal((await H.createBooking(req(token, body('cash', 10)), d)).status, 201);
+    const third = await H.createBooking(req(token, body('cash', 11)), d);
+    assert.equal(third.status, 429);
+    // جهاز آخر غير متأثر
+    const other = await issueSession();
+    assert.equal((await H.createBooking(req(other.token, body('cash', 12)), d)).status, 201);
+
+    const cb = { name: 'علي', phone: '07701234567', preferred: 'now' };
+    const url = 'http://localhost/api/callback';
+    for (let i = 0; i < 3; i++) assert.equal((await H.requestCallback(req(token, cb, url), d)).status, 201);
+    assert.equal((await H.requestCallback(req(token, cb, url), d)).status, 429);
+  } finally {
+    ENV.SLOT_CAPACITY = '1';
+    delete ENV.MAX_BOOKINGS_PER_DAY;
+  }
+});

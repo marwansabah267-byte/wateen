@@ -66,6 +66,8 @@ export interface Store {
   /** عدد الحجوزات غير الملغاة في نافذة مدينة/يوم/ساعة */
   countSlot(city: string, date: string, hour: number): Promise<number>;
   insertCallback(row: CallbackRow): Promise<void>;
+  /** عدد طلبات الاتصال من المستخدم منذ وقت معيّن (للحد من الإساءة) */
+  countCallbacksSince(userId: string, sinceIso: string): Promise<number>;
 }
 
 export class MemoryStore implements Store {
@@ -104,6 +106,9 @@ export class MemoryStore implements Store {
     for (const b of this.bookings.values()) if (b.city === city && b.visitDate === date && b.visitHour === hour && b.status !== 'cancelled') n++;
     return n;
   }
+  async countCallbacksSince(userId: string, sinceIso: string) {
+    return this.callbacks.filter((c) => c.userId === userId && c.createdAt >= sinceIso).length;
+  }
   async insertCallback(row: CallbackRow) {
     this.callbacks.push({ ...row, createdAt: new Date().toISOString() });
   }
@@ -133,6 +138,7 @@ export const SCHEMA = [
     topic TEXT,
     created_at TEXT NOT NULL
   )`,
+  `CREATE INDEX IF NOT EXISTS callback_user_idx ON callback_requests (user_id, created_at)`,
 ];
 
 export class LibsqlStore implements Store {
@@ -195,6 +201,14 @@ export class LibsqlStore implements Store {
     const rs = await this.db.execute({
       sql: "SELECT COUNT(*) AS n FROM bookings WHERE city = ? AND visit_date = ? AND visit_hour = ? AND status <> 'cancelled'",
       args: [city, date, hour],
+    });
+    return Number(rs.rows[0]?.n ?? 0);
+  }
+  async countCallbacksSince(userId: string, sinceIso: string) {
+    await this.init();
+    const rs = await this.db.execute({
+      sql: 'SELECT COUNT(*) AS n FROM callback_requests WHERE user_id = ? AND created_at >= ?',
+      args: [userId, sinceIso],
     });
     return Number(rs.rows[0]?.n ?? 0);
   }

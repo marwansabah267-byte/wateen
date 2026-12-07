@@ -16,6 +16,7 @@ import {
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { IconButton } from "@/components/ui/Button";
 import { ToastHost } from "@/components/ui/Toast";
+import { UpdateBanner } from "@/components/ui/UpdateBanner";
 import { colors, fonts } from "@/constants/theme";
 import { useRemoteSync } from "@/hooks/useRemoteSync";
 import { useCatalog, useCatalogVersion } from "@/data/remote";
@@ -127,6 +128,7 @@ export default function RootLayout() {
           />
         </Stack>
         <ToastHost />
+        <UpdateBanner />
       </View>
     </SafeAreaProvider>
   );

@@ -1,4 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { apiBase } from '@/lib/backend';
@@ -26,17 +28,49 @@ async function raw(path: string, method: 'GET' | 'POST', body?: object, auth?: s
   }
 }
 
-/** هوية مجهولة لكل جهاز يصدرها الخادم وتُحفظ محلياً */
+/**
+ * رمز الجلسة يحمي حجوزات الجهاز (الاسم والهاتف والعنوان)، فيُحفظ في Keychain/Keystore عبر SecureStore.
+ * على الويب لا يوجد SecureStore فنستخدم التخزين المحلي. الرمز القديم في AsyncStorage يُنقل مرة واحدة ثم يُحذف.
+ */
+const secure = Platform.OS !== 'web';
+const SECURE_OPTS: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY };
+
+async function readToken(): Promise<string | null> {
+  if (!secure) return AsyncStorage.getItem(TOKEN_KEY);
+  try {
+    const stored = await SecureStore.getItemAsync(TOKEN_KEY, SECURE_OPTS);
+    if (stored) return stored;
+    const legacy = await AsyncStorage.getItem(TOKEN_KEY);
+    if (legacy) {
+      await SecureStore.setItemAsync(TOKEN_KEY, legacy, SECURE_OPTS);
+      await AsyncStorage.removeItem(TOKEN_KEY);
+    }
+    return legacy;
+  } catch {
+    return null; // تعذّرت قراءة المخزن الآمن: نطلب هوية جديدة
+  }
+}
+
+async function writeToken(value: string) {
+  if (!secure) return AsyncStorage.setItem(TOKEN_KEY, value);
+  try {
+    await SecureStore.setItemAsync(TOKEN_KEY, value, SECURE_OPTS);
+  } catch {
+    // يبقى الرمز في الذاكرة لهذه الجلسة فقط
+  }
+}
+
+/** هوية مجهولة لكل جهاز يصدرها الخادم وتُحفظ محلياً بأمان */
 export async function ensureSession(force = false): Promise<string> {
   if (!force) {
-    token ??= await AsyncStorage.getItem(TOKEN_KEY);
+    token ??= await readToken();
     if (token) return token;
   }
   const res = await raw('/api/session', 'POST');
   if (!res.ok) throw new ApiError(OFFLINE);
   const fresh = ((await res.json()) as { token: string }).token;
   token = fresh;
-  await AsyncStorage.setItem(TOKEN_KEY, fresh);
+  await writeToken(fresh);
   return fresh;
 }
 

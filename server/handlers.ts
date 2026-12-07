@@ -32,6 +32,14 @@ export const json = (body: unknown, status = 200) =>
 
 export const preflight = () => new Response(null, { status: 204, headers: corsHeaders });
 
+const DAY_MS = 24 * 60 * 60_000;
+const TOO_MANY = (message: string) => json({ error: 'rate_limited', message }, 429);
+/** حدود يومية لكل جهاز (قابلة للضبط بمتغيرات البيئة) */
+const limit = (d: Deps, name: string, fallback: number) => {
+  const n = Number(d.env(name));
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+};
+
 const UNAUTHORIZED = () => json({ error: 'unauthorized', message: 'انتهت الجلسة، أعد المحاولة' }, 401);
 
 const METHOD_LABEL: Record<string, string> = { mada: 'مدى', apple: 'Apple Pay', card: 'بطاقة ائتمانية', cash: 'الدفع عند الزيارة' };
@@ -100,6 +108,13 @@ export async function createBooking(req: Request, d: Deps) {
     return json({ error: 'bad_request', message: 'طلب غير صالح' }, 400);
   }
   const { input, totals } = plan;
+
+  // حد يومي للحجوزات من نفس الجهاز يمنع إغراق الجدول بحجوزات وهمية
+  const since = new Date(d.now().getTime() - DAY_MS).toISOString();
+  const recent = (await d.store.listByUser(userId, 50)).filter((r) => r.createdAt >= since && r.status !== 'cancelled');
+  if (recent.length >= limit(d, 'MAX_BOOKINGS_PER_DAY', 5)) {
+    return TOO_MANY('وصلت للحد اليومي للحجوزات من هذا الجهاز. تواصل معنا إن كنت بحاجة لحجز إضافي');
+  }
 
   if (!input.express && input.hour !== null) {
     const capacity = Number(d.env('SLOT_CAPACITY') ?? '3');
@@ -248,6 +263,10 @@ export async function requestCallback(req: Request, d: Deps) {
   if (name.length < 2 || name.length > 80) return json({ error: 'validation', field: 'name', message: 'أدخل اسمك' }, 422);
   if (!/^07\d{9}$/.test(phone)) return json({ error: 'validation', field: 'phone', message: 'رقم الجوال غير صحيح' }, 422);
   if (!['now', 'morning', 'evening'].includes(b?.preferred)) return json({ error: 'bad_request', message: 'طلب غير صالح' }, 400);
+  const since = new Date(d.now().getTime() - DAY_MS).toISOString();
+  if ((await d.store.countCallbacksSince(userId, since)) >= limit(d, 'MAX_CALLBACKS_PER_DAY', 3)) {
+    return TOO_MANY('استلمنا طلبك سابقاً، وسيتواصل معك الفريق قريباً');
+  }
   await d.store.insertCallback({ userId, name, phone, preferred: b.preferred, topic: topic || null });
   return json({ ok: true }, 201);
 }

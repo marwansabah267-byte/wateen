@@ -12,9 +12,13 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // بيانات التطبيق: القراءة للجميع، الكتابة للمدير فقط
+    // بيانات التطبيق العامة (الكتالوج والنصوص والإعدادات): القراءة للجميع، الكتابة للمدير فقط
+    function isPublicCollection(c) {
+      return c in ['services', 'labTests', 'categories', 'cities', 'faq', 'content', 'settings'];
+    }
+
     match /{collection}/{docId} {
-      allow read: if collection != 'admins';
+      allow read: if collection != 'admins' && (isPublicCollection(collection) || isAdmin());
       allow write: if collection != 'admins' && isAdmin();
     }
   }

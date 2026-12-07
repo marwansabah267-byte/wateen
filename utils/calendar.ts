@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import { createEventInCalendarAsync } from 'expo-calendar/legacy';
+import { createEventInCalendarAsync, requestCalendarPermissionsAsync } from 'expo-calendar/legacy';
 import { PRICING } from '@/data/wateenData';
 import type { BookingRecord } from '@/store/historyStore';
 import { parseIsoDate } from './format';
@@ -69,6 +69,11 @@ export async function addBookingToCalendar(b: BookingRecord): Promise<'saved' | 
     a.download = `${b.id}.ics`;
     a.click();
     return 'downloaded';
+  }
+  // iOS 17+ ونافذة أندرويد لا تحتاجان صلاحية. iOS 16 يطلب صلاحية التقويم قبل فتح النافذة.
+  if (Platform.OS === 'ios' && parseInt(String(Platform.Version), 10) < 17) {
+    const { granted } = await requestCalendarPermissionsAsync();
+    if (!granted) return 'canceled';
   }
   const res = await createEventInCalendarAsync({
     title: e.title,

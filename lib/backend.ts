@@ -1,12 +1,10 @@
 import { Platform } from 'react-native';
+import { resolveApiBase } from '@/utils/apiBase';
+
+export { PRODUCTION_API_URL } from '@/utils/apiBase';
 
 const configured = process.env.EXPO_PUBLIC_API_URL?.replace(/\/+$/, '');
 
-/**
- * عنوان الخادم (مسارات API في EAS Hosting). على الويب يكفي "same-origin" لأن الموقع والـ API في نفس النشر.
- * بدون ضبطه يعمل التطبيق في الوضع المحلي التجريبي.
- */
-export const apiBase: string | null =
-  configured === 'same-origin' ? (Platform.OS === 'web' ? '' : null) : configured || null;
+export const apiBase: string | null = resolveApiBase(configured, Platform.OS, typeof __DEV__ !== 'undefined' && __DEV__);
 
 export const backendEnabled = apiBase !== null;
