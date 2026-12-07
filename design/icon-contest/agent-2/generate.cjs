@@ -15,13 +15,13 @@ const D = [
   `L 512 ${APEX}`,
   `L ${R} ${EAVE}`,
   `L ${R} ${FLOOR}`,
-  `L 606 ${FLOOR}`,
-  `L 534 ${FLOOR - 224}`,   // قمّة النبض (R) ترتفع داخل البيت تحت قمّة السقف تقريباً
-  `L 468 ${FLOOR + 50}`,    // هبوط خفيف تحت الأرضية
-  `L 432 ${FLOOR}`,
+  `L 632 ${FLOOR}`,
+  `L 540 ${FLOOR - 210}`,   // قمّة النبض (R) ترتفع داخل البيت تحت قمّة السقف تقريباً
+  `L 452 ${FLOOR + 46}`,    // هبوط خفيف تحت الأرضية
+  `L 418 ${FLOOR}`,
   `L ${L + 74} ${FLOOR}`,
 ].join(' ');
-const PTS = [[L, FLOOR - 74], [L, EAVE], [512, APEX], [R, EAVE], [R, FLOOR], [606, FLOOR], [534, FLOOR - 224], [468, FLOOR + 50], [432, FLOOR], [L + 74, FLOOR]];
+const PTS = [[L, FLOOR - 74], [L, EAVE], [512, APEX], [R, EAVE], [R, FLOOR], [632, FLOOR], [540, FLOOR - 210], [452, FLOOR + 46], [418, FLOOR], [L + 74, FLOOR]];
 
 // توسيط بصري دقيق حسب صندوق الإحاطة
 const xs = PTS.map(p => p[0]), ys = PTS.map(p => p[1]);

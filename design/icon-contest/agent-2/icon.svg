@@ -10,4 +10,4 @@
   </filter>
 </defs><rect width="1024" height="1024" fill="url(#bg)"/>
   <rect x="0" y="0" width="1024" height="1024" fill="none" stroke="#fff" stroke-opacity="0.05" stroke-width="4"/>
-  <g transform="translate(512 512) scale(1.04) translate(-512 -533)" filter="url(#lift)"><path d="M 306 634 L 306 492 L 512 296 L 718 492 L 718 708 L 606 708 L 534 484 L 468 758 L 432 708 L 380 708" fill="none" stroke="url(#ink)" stroke-width="60" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+  <g transform="translate(512 512) scale(1.04) translate(-512 -531)" filter="url(#lift)"><path d="M 306 634 L 306 492 L 512 296 L 718 492 L 718 708 L 632 708 L 540 498 L 452 754 L 418 708 L 380 708" fill="none" stroke="url(#ink)" stroke-width="60" stroke-linecap="round" stroke-linejoin="round"/></g></svg>

@@ -13,7 +13,7 @@
   </filter>
   <mask id="carve" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
     <rect width="1024" height="1024" fill="#fff"/>
-    <path d="M 192 576 H 400 L 464 384 L 560 656 L 608 576 H 832" fill="none" stroke="#000" stroke-width="64" stroke-linejoin="round" stroke-linecap="butt"/>
+    <path d="M 192 576 H 384 L 448 376 L 568 656 L 632 576 H 832" fill="none" stroke="#000" stroke-width="72" stroke-linejoin="round" stroke-linecap="butt"/>
   </mask>
 </defs><rect width="1024" height="1024" fill="url(#bg)"/><rect width="1024" height="512" fill="url(#sheen)"/><g filter="url(#lift)"><g mask="url(#carve)">
   <path d="M 304 704 L 304 480 L 512 288 L 720 480 L 720 704 Z" fill="url(#ink)" stroke="url(#ink)" stroke-width="32" stroke-linejoin="round"/></g></g></svg>

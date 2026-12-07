@@ -7,7 +7,7 @@
   </linearGradient>
   <mask id="carve" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
     <g transform="translate(512 512) scale(1.05) translate(-512 -517)"><path d="M 326 512 L 512 336 L 698 512 L 698 698 L 326 698 Z" fill="#fff" stroke="#fff" stroke-width="64" stroke-linejoin="round"/>
-    <path d="M 100 590 L 412 590 L 468 412 L 550 658 L 598 590 L 924 590" fill="none" stroke="#000" stroke-width="54" stroke-linecap="butt" stroke-linejoin="round"/></g>
+    <path d="M 100 590 L 412 590 L 468 412 L 550 658 L 598 590 L 924 590" fill="none" stroke="#000" stroke-width="64" stroke-linecap="butt" stroke-linejoin="round"/></g>
   </mask>
   <filter id="lift" x="-30%" y="-30%" width="160%" height="170%">
     <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#000" flood-opacity="0.6"/>

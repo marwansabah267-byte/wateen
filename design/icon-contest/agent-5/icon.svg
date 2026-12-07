@@ -11,11 +11,10 @@
   <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
     <feGaussianBlur stdDeviation="26"/>
   </filter>
-  <clipPath id="houseClip"><path d="M 302 706 L 302 478 L 512 300 L 722 478 L 722 706 Z" stroke="#000" stroke-width="68" stroke-linejoin="round"/></clipPath>
 </defs>
   <rect width="1024" height="1024" fill="url(#bg)"/>
   <g transform="translate(512 512) scale(0.94) translate(-512 -504)">
   <rect width="1024" height="1024" fill="url(#halo)"/>
   <g filter="url(#glow)" opacity="0.55"><path d="M 302 706 L 302 478 L 512 300 L 722 478 L 722 706 Z" fill="#F0C98A" stroke="#F0C98A" stroke-width="68" stroke-linejoin="round"/></g>
   <path d="M 302 706 L 302 478 L 512 300 L 722 478 L 722 706 Z" fill="url(#light)" stroke="url(#light)" stroke-width="68" stroke-linejoin="round"/>
-  <path d="M 350 612 L 414 612 L 470 482 L 552 678 L 598 612 L 674 612" fill="none" stroke="#0B0A0A" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+  <path d="M 350 602 L 414 602 L 470 470 L 552 668 L 598 602 L 674 602" fill="none" stroke="#0B0A0A" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/></g></svg>

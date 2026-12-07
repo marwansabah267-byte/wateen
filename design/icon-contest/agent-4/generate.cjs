@@ -4,13 +4,13 @@ const fs = require('fs'); const path = require('path'); const { chromium } = req
 const OUT = __dirname;
 const G = 32;              // وحدة الشبكة: 1024 = 32 × 32
 const R = 32;              // تدوير زوايا البيت (حدّ round بعرض وحدة واحدة)
-const T = 64;              // سماكة النبض = وحدتان
+const T = 72;              // سماكة النبض = 2.25 وحدة: تبقى ≥2px حتى عند 29px
 // البيت (المحور قبل التدوير؛ الحدّ R/2 يضيف 16px من كل جهة): عرض 14 وحدة، الطرف الخارجي 288→736
 const L = 9.5 * G, Rr = 22.5 * G, EAVE = 15 * G, APEX = 9 * G, BASE = 22 * G;
 const HOUSE = `M ${L} ${BASE} L ${L} ${EAVE} L ${16 * G} ${APEX} L ${Rr} ${EAVE} L ${Rr} ${BASE} Z`;
 // النبض: يمتد خارج الجدارين ويُقصّ بهما → نهايات مستقيمة نظيفة على حافة البيت
 const Y = 18 * G;          // 576
-const PULSE = `M ${6 * G} ${Y} H ${12.5 * G} L ${14.5 * G} ${12 * G} L ${17.5 * G} ${20.5 * G} L ${19 * G} ${Y} H ${26 * G}`;
+const PULSE = `M ${6 * G} ${Y} H ${12 * G} L ${14 * G} ${11.75 * G} L ${17.75 * G} ${20.5 * G} L ${19.75 * G} ${Y} H ${26 * G}`;
 
 const defs = `<defs>
   <radialGradient id="bg" cx="50%" cy="20%" r="95%">
