@@ -1,15 +1,8 @@
 export class Timestamp { constructor(d){this.d=d} toDate(){return this.d} }
 const store = window.__store = {
   admins: { admin1: { role: "admin" } },
-  settings: { app: { currency: "IQD", currencySymbol: "د.ع", currencyName: "الدينار العراقي", contact: { phone: "", emergency: "122" },
-      pricing: { EXPRESS_FEE: 35000 }, license: { activity: "رعاية صحية منزلية" },
-      workingHours: { fri: { open: "", close: "", closed: true } } }, texts: { appName: "وتين", customOld: "x" }, site: {} },
-  services: { s1: { cat: "doctor", name: "زيارة طبيب عام", price: 140000, includes: ["فحص"], order: 1, active: true, updatedAt: new Timestamp(new Date()) } },
-  labTests: { l1: { group: "routine", name: "صورة الدم", en: "CBC", price: 21000, tests: ["كريات"], fasting: 0, order: 1, active: true } },
-  categories: { doctor: { label: "زيارة طبيب", teaser: "يبدأ من 140,000 د.ع", order: 0, active: true }, lab: { label: "المختبر", order: 1, active: true } },
-  cities: { c1: { name: "بغداد", eta: "40–60 دقيقة", districts: ["المنصور"], order: 1, active: true }, c2: { name: "كركوك", districts: [], order: 2, active: false } },
-  faq: { f1: { q: "سؤال؟", a: "جواب", order: 1, active: true } },
-  content: { TEAM: { value: [{ id: "pr-marwan", name: "د. مروان", role: "طبيب", category: "doctor", license: "", exp: "", rating: 5, visits: 0, langs: "العربية", gender: "m", image: "" }] }, TERMS: { value: ["شرط"] }, TESTIMONIALS: { value: [{ quote: "ممتاز", name: "أ", place: "بغداد", service: "مختبر" }] } },
+  settings: { app: { currency: "IQD", legacy: "keep", contact: { phone: "07701112222", hours: "دائماً" } } },
+  articles: {},
 };
 const listeners = [];
 let n = 0;

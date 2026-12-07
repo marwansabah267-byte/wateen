@@ -12,9 +12,10 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // بيانات التطبيق العامة (الكتالوج والنصوص والإعدادات): القراءة للجميع، الكتابة للمدير فقط
+    // محتوى الموقع العام (الإعدادات: التواصل والأسئلة الشائعة، والمقالات): القراءة للجميع، الكتابة للمدير فقط.
+    // الطلبات وبيانات المستخدمين ليست في Firestore أصلاً: تُحفظ على خادم نبض+ ولا يصل إليها إلا المدير عبر الخادم.
     function isPublicCollection(c) {
-      return c in ['services', 'labTests', 'categories', 'cities', 'faq', 'content', 'settings'];
+      return c in ['settings', 'articles'];
     }
 
     match /{collection}/{docId} {

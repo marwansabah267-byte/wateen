@@ -3,288 +3,218 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
-<title>وتين — لوحة الإدارة</title>
+<meta name="theme-color" content="#0A4F86">
+<meta name="robots" content="noindex, nofollow">
+<title>نبض+ — لوحة الإدارة</title>
 <style>
   :root {
-    --bg: #f4f6f8; --card: #fff; --text: #1f2933; --muted: #6b7785;
-    --primary: #0f766e; --primary-d: #0b5b55; --danger: #c0392b; --border: #e2e7ec;
-    --radius: 12px;
+    --bg: #F6FAFD; --card: #fff; --text: #0E1116; --muted: #5B6470;
+    --brand: #1167A8; --brand-d: #0A4F86; --brand-l: #EAF4FB;
+    --mint: #1FA463; --mint-l: #EEFBF3; --danger: #C0392B; --warn: #B45309; --warn-l: #FFFBEB;
+    --border: #E2E8F0; --radius: 14px;
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0; font-family: "Segoe UI", Tahoma, "Noto Kufi Arabic", "Noto Sans Arabic", sans-serif;
-    background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.5;
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-  header {
-    background: var(--primary); color: #fff; padding: 14px 16px;
-    padding-top: calc(14px + env(safe-area-inset-top));
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    position: sticky; top: 0; z-index: 10;
-  }
-  header h1 { margin: 0; font-size: 1.15rem; }
-  header button { background: rgba(255,255,255,.18); color: #fff; border: 0; }
-  main { max-width: 820px; margin: 0 auto; padding: 16px; }
-  .card { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
-          box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  body { margin: 0; font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
+    background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.6; padding-bottom: env(safe-area-inset-bottom); }
+  header { background: linear-gradient(90deg, #050608, var(--brand-d)); color: #fff; padding: 12px 16px;
+    padding-top: calc(12px + env(safe-area-inset-top)); display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    position: sticky; top: 0; z-index: 10; }
+  header h1 { margin: 0; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+  header .logo { width: 30px; height: 30px; border-radius: 8px; background: #1E8BD0; display: grid; place-items: center; font-size: 17px; }
+  header button { background: rgba(255,255,255,.15); color: #fff; border: 0; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
   h2 { font-size: 1.05rem; margin: 0 0 12px; }
-  label { display: block; font-size: .9rem; color: var(--muted); margin: 10px 0 4px; }
-  input, textarea, select {
-    width: 100%; padding: 12px; font-size: 16px; border: 1px solid var(--border);
-    border-radius: 10px; background: #fff; color: var(--text); font-family: inherit;
-  }
-  input:focus, textarea:focus, select:focus { outline: 2px solid var(--primary); border-color: transparent; }
+  label { display: block; font-size: .88rem; color: var(--muted); margin: 10px 0 4px; }
+  input, textarea, select { width: 100%; padding: 10px 12px; font-size: 15px; border: 1px solid var(--border);
+    border-radius: 10px; background: #fff; color: var(--text); font-family: inherit; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--brand); border-color: transparent; }
   textarea { min-height: 80px; resize: vertical; }
-  button {
-    font-family: inherit; font-size: 15px; border-radius: 10px; padding: 10px 14px; min-height: 44px;
-    border: 1px solid var(--border); background: #fff; color: var(--text); cursor: pointer;
-  }
-  button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-  button.primary:active { background: var(--primary-d); }
+  .ltr { direction: ltr; text-align: left; }
+  button { font-family: inherit; font-size: 14px; border-radius: 10px; padding: 8px 14px; min-height: 40px;
+    border: 1px solid var(--border); background: #fff; color: var(--text); cursor: pointer; }
+  button.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+  button.mint { background: var(--mint); color: #fff; border-color: var(--mint); }
   button.danger { color: var(--danger); border-color: #f1c4bf; }
-  button.small { min-height: 36px; padding: 6px 10px; font-size: 14px; }
-  button:disabled { opacity: .55; }
+  button.small { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+  button:disabled { opacity: .55; cursor: default; }
+  a { color: var(--brand); }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .row > * { flex: 1; }
+  .grow { flex: 1; min-width: 160px; }
   .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 4px; }
   .tabs button { flex: 0 0 auto; border-radius: 999px; }
-  .tabs button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .item { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-  .item.off { opacity: .6; }
-  .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .item-title { font-weight: 600; }
-  .item img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; background: #eee; }
-  .avatar-ph { width: 56px; height: 56px; border-radius: 8px; flex: 0 0 auto; background: #eef2f7; display: flex; align-items: center; justify-content: center; font-size: 24px; }
-  .muted { color: var(--muted); font-size: .9rem; }
-  .badge { display: inline-block; font-size: .78rem; padding: 1px 8px; border-radius: 999px; background: #e6f4f2; color: var(--primary); margin-inline-start: 4px; }
-  .badge.off { background: #f3e3e1; color: var(--danger); }
-  .price { color: var(--primary); font-weight: 600; white-space: nowrap; }
-  .old { text-decoration: line-through; color: var(--muted); font-weight: 400; font-size: .85rem; }
-  .toggle { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--text); font-size: 1rem; }
-  .toggle input { width: 22px; height: 22px; flex: 0 0 auto; }
-  .hours-row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 6px; align-items: center; margin-bottom: 8px; }
-  .hours-row span { font-weight: 600; font-size: .95rem; }
-  .hours-row input[type=checkbox] { width: 22px; height: 22px; }
-  .field-row { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
-  .field-row .row { margin-bottom: 6px; }
-  .field-row .key { font-weight: 600; direction: ltr; text-align: right; }
-  #toast {
-    position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-    background: #1f2933; color: #fff; padding: 12px 18px; border-radius: 10px; display: none; z-index: 50;
-    max-width: 90vw; text-align: center;
-  }
+  .tabs button.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .tabs .count { display: inline-block; min-width: 20px; padding: 0 6px; margin-inline-start: 6px; border-radius: 999px; background: var(--mint); color: #fff; font-size: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .stat { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .stat b { display: block; font-size: 1.5rem; color: var(--brand-d); }
+  .stat span { color: var(--muted); font-size: .85rem; }
+  .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .item-title { font-weight: 700; font-size: 1.02rem; }
+  .muted { color: var(--muted); font-size: .88rem; }
+  .kv { display: grid; grid-template-columns: 130px 1fr; gap: 4px 10px; margin: 10px 0; font-size: .93rem; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; white-space: pre-wrap; word-break: break-word; }
+  .badge { display: inline-block; font-size: .78rem; padding: 1px 9px; border-radius: 999px; background: var(--brand-l); color: var(--brand-d); margin-inline-start: 4px; white-space: nowrap; }
+  .badge.new { background: var(--brand-l); color: var(--brand-d); }
+  .badge.confirmed, .badge.reviewing { background: var(--warn-l); color: var(--warn); }
+  .badge.completed, .badge.accepted, .badge.ok { background: var(--mint-l); color: #17804D; }
+  .badge.cancelled, .badge.rejected, .badge.off { background: #f3e3e1; color: var(--danger); }
+  .actions { display: grid; grid-template-columns: 180px 1fr auto; gap: 8px; align-items: start; margin-top: 8px; border-top: 1px solid var(--border); padding-top: 10px; }
+  .actions textarea { min-height: 40px; }
+  @media (max-width: 640px) { .actions { grid-template-columns: 1fr; } .kv { grid-template-columns: 100px 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fff; }
+  th, td { text-align: right; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; background: #FAFCFE; position: sticky; top: 0; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+  .faq-row { border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 10px; background: #FAFCFE; }
+  .toggle { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .toggle input { width: 20px; height: 20px; flex: 0 0 auto; }
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+  .notice { background: var(--warn-l); color: var(--warn); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; font-size: .9rem; }
+  #toast { position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+    background: #0E1116; color: #fff; padding: 12px 18px; border-radius: 10px; display: none; z-index: 50; max-width: 90vw; text-align: center; }
   #toast.err { background: var(--danger); }
   .login { max-width: 400px; margin: 10vh auto 0; }
   .hidden { display: none !important; }
-  dialog { border: 0; border-radius: var(--radius); padding: 0; width: min(560px, 96vw); max-height: 92vh; }
-  dialog::backdrop { background: rgba(0,0,0,.4); }
-  dialog form { padding: 16px; }
-  .actions { display: flex; gap: 8px; margin-top: 14px; }
-  .actions button { flex: 1; }
-  .help { background: #eef7f6; border-radius: 10px; padding: 10px 12px; font-size: .9rem; color: #2c4a47; margin-bottom: 12px; }
-  .color-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .color-row label { flex: 1; margin: 0; color: var(--text); font-size: .95rem; }
-  .color-row input[type=color] { width: 52px; height: 44px; padding: 2px; flex: 0 0 auto; }
-  .color-row input.hex { width: 110px; flex: 0 0 auto; direction: ltr; text-align: center; }
-  .phone-preview { border-radius: 16px; overflow: hidden; border: 1px solid var(--border); max-width: 300px; margin: 0 auto; }
-  .img-field { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .img-field input[type=url] { flex: 1 1 200px; }
-  label.button { display: inline-flex; align-items: center; justify-content: center; font-size: 14px; color: var(--text); margin: 0;
-    border: 1px solid var(--border); border-radius: 10px; min-height: 36px; padding: 6px 10px; background: #fff; cursor: pointer; }
-  .img-field .upl { flex: 0 0 auto; position: relative; overflow: hidden; }
-  .img-field .upl input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  .media-item { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-  .media-item .thumb { width: 72px; height: 72px; border-radius: 8px; object-fit: cover; background: #eee; flex: 0 0 auto; }
-  .text-group { margin-bottom: 18px; }
-  .text-group h3 { font-size: 1rem; margin: 0 0 4px; color: var(--primary); }
-  .preview-img { max-width: 100%; max-height: 140px; border-radius: 8px; margin-top: 6px; display: block; }
+  dialog { border: 0; border-radius: var(--radius); padding: 0; width: min(680px, 96vw); max-height: 92vh; }
+  dialog::backdrop { background: rgba(5,6,8,.45); }
+  dialog form { padding: 18px; }
 </style>
 </head>
 <body>
+<header>
+  <h1><span class="logo">♥</span> نبض+ — لوحة الإدارة</h1>
+  <button id="logoutBtn" class="small hidden">خروج</button>
+</header>
 
-<div id="toast" role="status" aria-live="polite"></div>
+<main>
+  <section id="loginView" class="card login hidden">
+    <h2>تسجيل دخول المدير</h2>
+    <form id="loginForm">
+      <label for="email">البريد الإلكتروني</label>
+      <input id="email" type="email" autocomplete="username" required class="ltr">
+      <label for="password">كلمة المرور</label>
+      <input id="password" type="password" autocomplete="current-password" required class="ltr">
+      <div class="row" style="margin-top:14px">
+        <button class="primary" type="submit">دخول</button>
+        <button type="button" id="resetBtn">نسيت كلمة المرور</button>
+      </div>
+    </form>
+  </section>
 
-<!-- تسجيل الدخول -->
-<section id="loginView" class="hidden">
-  <main>
-    <div class="card login">
-      <h2 style="text-align:center;font-size:1.3rem">وتين — لوحة الإدارة</h2>
-      <form id="loginForm">
-        <label for="email">البريد الإلكتروني</label>
-        <input id="email" type="email" autocomplete="username" required inputmode="email" dir="ltr">
-        <label for="password">كلمة المرور</label>
-        <input id="password" type="password" autocomplete="current-password" required dir="ltr">
-        <div class="actions"><button class="primary" type="submit" id="loginBtn">تسجيل الدخول</button></div>
-        <p class="muted" style="text-align:center;margin-top:12px"><a href="#" id="resetLink">نسيت كلمة المرور؟</a></p>
+  <section id="deniedView" class="card hidden">
+    <h2>لا تملك صلاحية المدير</h2>
+    <p class="muted">هذا الحساب غير مسجّل في قائمة المدراء. أضف معرّفه إلى مجموعة admins من لوحة Firebase.</p>
+    <p class="muted ltr" id="deniedUid"></p>
+  </section>
+
+  <section id="appView" class="hidden">
+    <div class="stats" id="stats"></div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="orders" class="active">الطلبات</button>
+      <button data-tab="users">المستخدمون</button>
+      <button data-tab="applications">طلبات الانضمام</button>
+      <button data-tab="messages">الرسائل</button>
+      <button data-tab="articles">المقالات</button>
+      <button data-tab="faq">الأسئلة الشائعة</button>
+      <button data-tab="contact">التواصل والإعدادات</button>
+    </nav>
+    <div id="apiNotice" class="notice hidden"></div>
+
+    <section data-panel="orders">
+      <div class="card row">
+        <input id="orderSearch" class="grow" placeholder="بحث بالاسم أو الهاتف أو رقم الطلب" aria-label="بحث في الطلبات">
+        <select id="orderFilter" style="max-width:200px" aria-label="تصفية حسب الحالة"></select>
+        <button id="refreshBtn" class="small">تحديث</button>
+      </div>
+      <div id="list-orders"></div>
+    </section>
+
+    <section data-panel="users" class="hidden">
+      <div class="table-wrap"><table><thead><tr><th>الهاتف</th><th>الاسم</th><th>مؤكَّد</th><th>الطلبات</th><th>أول طلب</th><th>آخر طلب</th><th></th></tr></thead><tbody id="list-users"></tbody></table></div>
+    </section>
+
+    <section data-panel="applications" class="hidden">
+      <div class="card row">
+        <select id="appFilter" style="max-width:220px" aria-label="تصفية طلبات الانضمام"></select>
+      </div>
+      <div id="list-applications"></div>
+    </section>
+
+    <section data-panel="messages" class="hidden"><div id="list-messages"></div></section>
+
+    <section data-panel="articles" class="hidden">
+      <div class="card row">
+        <button class="primary" id="addArticle">+ مقال جديد</button>
+        <button id="importArticles" class="hidden">استيراد المقالات الافتراضية</button>
+        <span class="muted grow">المقالات المخفية لا تظهر في الموقع. عند عدم وجود أي مقال تظهر المقالات الافتراضية.</span>
+      </div>
+      <div id="list-articles"></div>
+    </section>
+
+    <section data-panel="faq" class="hidden">
+      <div class="card">
+        <h2>الأسئلة الشائعة</h2>
+        <p class="muted">تظهر في الصفحة الرئيسية بالترتيب نفسه.</p>
+        <div id="list-faq"></div>
+        <div class="row"><button id="addFaq">+ سؤال</button><button class="primary" id="saveFaq">حفظ الأسئلة</button></div>
+      </div>
+    </section>
+
+    <section data-panel="contact" class="hidden">
+      <form class="card" id="contactForm">
+        <h2>بيانات التواصل</h2>
+        <div class="row">
+          <div class="grow"><label for="c_phone">رقم الهاتف</label><input id="c_phone" class="ltr" placeholder="07XXXXXXXXX"></div>
+          <div class="grow"><label for="c_whatsapp">رقم واتساب</label><input id="c_whatsapp" class="ltr" placeholder="07XXXXXXXXX"></div>
+        </div>
+        <label for="c_email">البريد الإلكتروني</label><input id="c_email" type="email" class="ltr">
+        <label for="c_hours">ساعات العمل</label><input id="c_hours">
+        <label for="c_address">العنوان</label><input id="c_address">
+        <label for="c_areas">المناطق المخدومة (سطر لكل منطقة)</label><textarea id="c_areas"></textarea>
+        <h2 style="margin-top:18px">روابط المتاجر والتواصل الاجتماعي</h2>
+        <p class="muted">اترك رابط المتجر فارغاً ليظهر «قريباً» في الموقع.</p>
+        <label for="c_androidUrl">رابط Google Play</label><input id="c_androidUrl" class="ltr" placeholder="https://play.google.com/…">
+        <label for="c_iosUrl">رابط App Store</label><input id="c_iosUrl" class="ltr" placeholder="https://apps.apple.com/…">
+        <label for="c_instagram">Instagram</label><input id="c_instagram" class="ltr" placeholder="https://instagram.com/…">
+        <label for="c_facebook">Facebook</label><input id="c_facebook" class="ltr" placeholder="https://facebook.com/…">
+        <div class="row" style="margin-top:14px"><button class="primary" type="submit" id="saveContact">حفظ</button></div>
       </form>
+    </section>
+  </section>
+</main>
+
+<dialog id="articleDialog">
+  <form id="articleForm" method="dialog">
+    <h2 id="articleTitle">مقال</h2>
+    <label for="a_slug">المعرّف في الرابط (أحرف إنجليزية صغيرة وأرقام وشرطات)</label>
+    <input id="a_slug" class="ltr" required pattern="[a-z0-9\-]+" placeholder="home-care-tips">
+    <label for="a_title">العنوان</label><input id="a_title" required maxlength="200">
+    <label for="a_excerpt">مقتطف قصير</label><textarea id="a_excerpt" maxlength="400" style="min-height:60px"></textarea>
+    <div class="row">
+      <div class="grow"><label for="a_image">الصورة (اسم صورة مضمّنة أو رابط https)</label><input id="a_image" class="ltr" list="imageKeys"></div>
+      <div style="width:150px"><label for="a_date">التاريخ</label><input id="a_date" type="date"></div>
+      <div style="width:110px"><label for="a_read">دقائق القراءة</label><input id="a_read" type="number" min="1" max="60"></div>
     </div>
-  </main>
-</section>
-
-<!-- غير مصرّح -->
-<section id="deniedView" class="hidden">
-  <main><div class="card login">
-    <h2>هذا الحساب ليس مديراً</h2>
-    <p class="muted">سجّلت الدخول بـ <b id="deniedEmail" dir="ltr"></b> لكنه غير مضاف إلى قائمة المدراء.</p>
-    <p class="muted">معرّف المستخدم (UID):</p>
-    <input id="deniedUid" readonly dir="ltr">
-    <div class="actions"><button id="deniedLogout">تسجيل الخروج</button></div>
-  </div></main>
-</section>
-
-<!-- اللوحة -->
-<section id="appView" class="hidden">
-  <header>
-    <h1>لوحة إدارة وتين</h1>
-    <button id="logoutBtn">خروج</button>
-  </header>
-  <main>
-    <nav class="tabs" id="tabs"></nav>
-
-    <!-- لوحات القوائم (خدمات، تصنيفات، مدن، عروض، أسئلة) تُبنى تلقائياً -->
-    <div id="listPanels"></div>
-
-    <div data-panel="hours" class="hidden">
-      <div class="card">
-        <h2>أوقات العمل</h2>
-        <div class="hours-row muted"><span>اليوم</span><span>من</span><span>إلى</span><span>مغلق</span></div>
-        <div id="hoursList"></div>
-        <div class="help">«إلى» هي نهاية آخر موعد؛ مثلاً 21:00 تعني أن آخر نافذة تبدأ 8 مساءً. اليوم المغلق لا يظهر للحجز.</div>
-        <label for="hoursNote">نص أوقات العمل الظاهر في التطبيق (اختياري)</label>
-        <input id="hoursNote" placeholder="مثال: نعمل في العطل الرسمية بالحجز المسبق">
-        <div class="actions"><button class="primary" id="saveHours">حفظ أوقات العمل</button></div>
-      </div>
-    </div>
-
-    <div data-panel="pricing" class="hidden">
-      <div class="card">
-        <h2>الرسوم والخصومات</h2>
-        <div class="help">كل المبالغ بالعملة المحددة في «التواصل والترخيص». يُطبَّق التغيير فوراً في التطبيق وفي حساب الخادم.</div>
-        <div id="pricingFields"></div>
-        <div class="actions"><button class="primary" id="savePricing">حفظ الرسوم</button></div>
-      </div>
-    </div>
-
-    <div data-panel="lists" class="hidden">
-      <div class="card">
-        <h2>قوائم المحتوى</h2>
-        <div class="help">آراء المرضى، الشروط، الإحصائيات وغيرها. القوائم النصية: كل بند في سطر. القوائم المركّبة بصيغة JSON — عدّل القيم بين علامات التنصيص فقط.</div>
-        <div id="contentLists"></div>
-      </div>
-    </div>
-
-    <div data-panel="contact" class="hidden">
-      <div class="card">
-        <h2>أرقام التواصل</h2>
-        <div class="help">الحقل الفارغ يُخفي زر الاتصال المرتبط به في التطبيق.</div>
-        <div id="contactFields"></div>
-        <h2 style="margin-top:18px">بيانات الترخيص</h2>
-        <div class="help">الحقول الفارغة لا تظهر في التطبيق.</div>
-        <div id="licenseFields"></div>
-        <h2 style="margin-top:18px">العملة</h2>
-        <div class="row">
-          <div><label for="currencyName">اسم العملة</label><input id="currencyName"></div>
-          <div><label for="currencySymbol">الرمز الظاهر</label><input id="currencySymbol"></div>
-          <div><label for="currencyCode">الرمز الدولي</label><input id="currencyCode" dir="ltr"></div>
-        </div>
-        <div class="actions"><button class="primary" id="saveContact">حفظ</button></div>
-      </div>
-    </div>
-
-    <div data-panel="content" class="hidden">
-      <div class="card">
-        <h2>النصوص والمحتوى</h2>
-        <div class="help">كل النصوص الظاهرة في التطبيق. إذا تركت حقلاً فارغاً يظهر النص الافتراضي (الرمادي).</div>
-        <div id="contentForm"></div>
-        <div class="actions"><button class="primary" id="saveContent">حفظ النصوص</button></div>
-      </div>
-      <div class="card">
-        <h2>نصوص إضافية</h2>
-        <div class="help">نصوص أخرى غير الموجودة أعلاه. أضف اسم النص بالإنجليزية ثم قيمته.</div>
-        <div id="textsEditor"></div>
-      </div>
-    </div>
-
-    <div data-panel="media" class="hidden">
-      <div class="card">
-        <h2>الشعار والصور الرئيسية</h2>
-        <div class="help">ارفع صورة من جهازك (تُضغط تلقائياً) أو الصق رابط صورة. اضغط «حفظ الصور» بعد التغيير.</div>
-        <div id="mediaMain"></div>
-        <div class="actions"><button class="primary" id="saveMedia">حفظ الصور</button></div>
-      </div>
-      <div class="card">
-        <h2>صور التخصصات</h2>
-        <div class="help">تُحفظ صورة كل عنصر فور رفعها.</div>
-        <div id="mediaItems"></div>
-      </div>
-    </div>
-
-    <div data-panel="theme" class="hidden">
-      <div class="card">
-        <h2>المظهر والألوان</h2>
-        <div id="themeFields"></div>
-        <h2 style="margin-top:16px">معاينة</h2>
-        <div id="themePreview"></div>
-        <div class="actions">
-          <button id="resetTheme">استعادة الألوان الافتراضية</button>
-          <button class="primary" id="saveTheme">حفظ الألوان</button>
-        </div>
-      </div>
-    </div>
-
-    <div data-panel="sections" class="hidden">
-      <div class="card">
-        <h2>أقسام الصفحة الرئيسية</h2>
-        <div class="help">أظهر أو أخفِ أي قسم، ورتّبها بالأسهم. التغيير يظهر في التطبيق بعد الحفظ.</div>
-        <div id="sectionsList"></div>
-        <div class="actions">
-          <button id="resetSections">الترتيب الافتراضي</button>
-          <button class="primary" id="saveSections">حفظ الأقسام</button>
-        </div>
-      </div>
-    </div>
-
-    <div data-panel="advanced" class="hidden">
-      <div class="card">
-        <h2>متقدّم: كل البيانات</h2>
-        <div class="help">من هنا تستطيع تعديل أي حقل في أي مجموعة، أو إضافة حقول ومستندات ومجموعات جديدة.</div>
-        <div class="row">
-          <select id="advCollection"></select>
-          <button id="advNewCollection" style="flex:0 0 auto">+ مجموعة</button>
-        </div>
-        <div class="row" style="margin-top:8px">
-          <button class="primary" id="advNewDoc">+ مستند جديد</button>
-        </div>
-        <div id="advDocs" style="margin-top:12px"></div>
-      </div>
-      <div class="card hidden" id="advEditorCard">
-        <div class="item-head"><h2 id="advDocTitle" style="margin:0" dir="ltr"></h2>
-          <button class="small" id="advClose">إغلاق</button></div>
-        <div id="advEditor" style="margin-top:12px"></div>
-      </div>
-    </div>
-  </main>
-</section>
-
-<!-- نافذة نموذج عام -->
-<dialog id="formDialog">
-  <form id="genericForm" method="dialog">
-    <h2 id="formTitle"></h2>
-    <div id="formFields"></div>
-    <div class="actions">
-      <button type="button" id="formCancel">إلغاء</button>
-      <button type="submit" class="primary" id="formSave">حفظ</button>
+    <datalist id="imageKeys"></datalist>
+    <label for="a_body">النص — سطر لكل فقرة. ابدأ السطر بـ «## » لعنوان فرعي، وبـ «- » لنقطة في قائمة</label>
+    <textarea id="a_body" required style="min-height:260px"></textarea>
+    <label class="toggle"><input type="checkbox" id="a_hidden"> إخفاء المقال من الموقع</label>
+    <div class="row" style="margin-top:14px">
+      <button class="primary" type="submit" id="articleSave">حفظ</button>
+      <button type="button" id="articleCancel">إلغاء</button>
     </div>
   </form>
 </dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, onSnapshot, addDoc, setDoc, updateDoc, deleteDoc,
-         serverTimestamp, writeBatch, Timestamp, deleteField }
+import { getFirestore, collection, doc, getDoc, onSnapshot, setDoc, deleteDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -295,922 +225,368 @@ const firebaseConfig = {
   messagingSenderId: "552755632270",
   appId: "1:552755632270:web:fd93b7387f39d1c25f11df",
 };
+/** خادم نبض+ (الطلبات والمستخدمون وطلبات الانضمام). ثابت عمداً: رمز الدخول لا يُرسل لأي عنوان آخر */
+const API = "https://wateen.expo.app";
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-auth.languageCode = "ar";
 const db = getFirestore(app);
 
-// ================= أدوات =================
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-function toast(msg, isErr = false) {
-  const t = $("toast");
-  t.textContent = msg; t.className = isErr ? "err" : ""; t.style.display = "block";
-  clearTimeout(toast._t); toast._t = setTimeout(() => (t.style.display = "none"), 3200);
+/** كل نص قادم من المستخدمين يمر عبر esc قبل إدراجه في الصفحة */
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = (u) => (/^https:\/\/[^\s"'<>]+$/i.test(String(u ?? "")) ? String(u) : "");
+let toastTimer;
+function toast(msg, err = false) {
+  const t = $("toast"); t.textContent = msg; t.className = err ? "err" : ""; t.style.display = "block";
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.style.display = "none"), 3500);
 }
-function errMsg(e) {
-  const m = {
-    "auth/invalid-credential": "البريد أو كلمة المرور غير صحيحة",
-    "auth/invalid-email": "البريد الإلكتروني غير صالح",
-    "auth/too-many-requests": "محاولات كثيرة، حاول لاحقاً",
-    "auth/network-request-failed": "لا يوجد اتصال بالإنترنت",
-    "permission-denied": "ليست لديك صلاحية لهذا الإجراء",
-    "unavailable": "لا يوجد اتصال بالإنترنت",
-  };
-  return m[e?.code] || e?.message || "حدث خطأ";
+
+const D = await fetch("nabd-defaults.json").then((r) => r.json()).catch(() => null);
+if (!D) document.body.insertAdjacentHTML("afterbegin", '<div class="notice">تعذّر تحميل nabd-defaults.json</div>');
+
+/* ================= الهاتف والتواريخ ================= */
+function normPhone(input) {
+  const d = String(input ?? "").replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, "");
+  const local = d.startsWith("00964") ? d.slice(5) : d.startsWith("964") ? d.slice(3) : d.startsWith("0") ? d.slice(1) : d;
+  return /^7\d{9}$/.test(local) ? "964" + local : null;
 }
-async function run(fn, okMsg = "تم الحفظ") {
-  try { await fn(); if (okMsg) toast(okMsg); return true; }
-  catch (e) { toast(errMsg(e), true); return false; }
-}
-let settings = {};
-const sym = () => settings.currencySymbol || "د.ع";
-const fmtPrice = (n) => `${Number(n || 0).toLocaleString("en-US")} ${sym()}`;
-const byOrder = (a, b) => (a.order ?? 9999) - (b.order ?? 9999);
+const showPhone = (p) => (/^9647\d{9}$/.test(p) ? `0${p.slice(3, 6)} ${p.slice(6, 9)} ${p.slice(9)}` : p || "");
+const when = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("ar-IQ-u-nu-latn", { dateStyle: "medium", timeStyle: "short" }); };
+const waLink = (phone, text) => `https://wa.me/${encodeURIComponent(phone)}${text ? "?text=" + encodeURIComponent(text) : ""}`;
 
-// ================= تعريف الأقسام =================
-// كل قسم = مجموعة في Firestore، وحقوله تظهر في نموذج التعديل
-const CATS = [["doctor", "زيارة طبيب"], ["nursing", "التمريض المنزلي"], ["physio", "العلاج الطبيعي"], ["radiology", "الأشعة والتطعيمات"]];
-const LAB_GROUPS = [["packages", "الباقات الشاملة"], ["vitamins", "الفيتامينات والمعادن"], ["organs", "وظائف الأعضاء"], ["premarital", "فحص ما قبل الزواج"], ["hormones", "الهرمونات"], ["diabetes", "السكري"], ["routine", "تحاليل روتينية"]];
-const optLabel = (opts, v) => (opts.find((o) => o[0] === v) || [, v || ""])[1];
-const LISTS = {
-  services: {
-    tab: "الخدمات والأسعار", one: "خدمة", collection: "services",
-    fields: [
-      { key: "name", label: "اسم الخدمة", type: "text", required: true },
-      { key: "cat", label: "التخصص", type: "select", options: CATS, required: true },
-      { key: "price", label: () => `السعر (${sym()})`, type: "number", required: true },
-      { key: "oldPrice", label: "السعر قبل الخصم (اتركه فارغاً إن لا يوجد خصم)", type: "number" },
-      { key: "duration", label: "المدة (مثال: 45–60 دقيقة)", type: "text" },
-      { key: "badge", label: "شارة (مثال: الأكثر طلباً) — اختياري", type: "text" },
-      { key: "desc", label: "الوصف", type: "textarea" },
-      { key: "includes", label: "ماذا تشمل (كل بند في سطر)", type: "lines" },
-      { key: "icon", label: "الأيقونة", type: "icon" },
-      { key: "maxAge", label: "أقصى عمر للمريض (اختياري)", type: "number" },
-      { key: "minAgeMonths", label: "أدنى عمر بالأشهر (اختياري)", type: "number" },
-      { key: "requiresPrescription", label: "تتطلب وصفة طبية", type: "bool" },
-      { key: "active", label: "الخدمة متاحة للحجز", type: "bool", default: true },
-    ],
-    render: (s) => `
-      <div class="item-head">
-        <div style="flex:1">
-          <div class="item-title">${esc(s.name)}${s.badge ? `<span class="badge">${esc(s.badge)}</span>` : ""}${s.active === false ? '<span class="badge off">متوقفة</span>' : ""}</div>
-          <div class="muted">${[optLabel(CATS, s.cat), s.duration].filter(Boolean).map(esc).join(" · ")}</div>
-          ${s.desc ? `<div class="muted">${esc(s.desc)}</div>` : ""}
-        </div>
-        <div class="price">${fmtPrice(s.price)}${s.oldPrice ? `<div class="old">${fmtPrice(s.oldPrice)}</div>` : ""}</div>
-      </div>`,
-  },
-  team: {
-    tab: "الأطباء والممارسون", one: "طبيب", arrayDoc: "TEAM", noToggle: true,
-    help: "يظهر الأطباء في قسم «الفريق الطبي» بالرئيسية فور الحفظ، دون تحديث التطبيق. الحقول الفارغة لا تظهر للمستخدم.",
-    fields: [
-      { key: "name", label: "الاسم الكامل (مثال: د. مروان صباح أحمد)", type: "text", required: true },
-      { key: "role", label: "التخصص أو المسمى (مثال: طبيب عام، أخصائي باطنية)", type: "text", required: true },
-      { key: "category", label: "القسم", type: "select", options: CATS, required: true },
-      { key: "image", label: "الصورة الشخصية (يُفضّل صورة عمودية واضحة للوجه)", type: "image", maxSide: 520, maxChars: 70000 },
-      { key: "exp", label: "سنوات الخبرة (مثال: 8 سنوات)", type: "text" },
-      { key: "license", label: "رقم الترخيص أو التصنيف المهني", type: "text", ltr: true },
-      { key: "langs", label: "اللغات (مثال: العربية، الإنجليزية)", type: "text", default: "العربية" },
-      { key: "gender", label: "الجنس", type: "select", options: [["m", "ذكر"], ["f", "أنثى"]], required: true },
-      { key: "rating", label: "التقييم من 5 (اختياري، مثال: 4.9)", type: "decimal" },
-      { key: "visits", label: "عدد الزيارات المنجزة (اختياري)", type: "number" },
-    ],
-    // كل الحقول بالنوع الذي يتوقعه التطبيق (النسخ المثبتة لا تتحمل قيماً ناقصة)
-    normalize: (x) => ({
-      id: x.id || "pr-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      name: String(x.name || "").trim(), role: String(x.role || "").trim(),
-      category: CATS.some(([c]) => c === x.category) ? x.category : "doctor",
-      license: String(x.license || "").trim(), exp: String(x.exp || "").trim(),
-      rating: Math.min(5, Math.max(0, Number(x.rating) || 0)), visits: Math.max(0, Math.round(Number(x.visits) || 0)),
-      langs: String(x.langs || "").trim() || "العربية", gender: x.gender === "f" ? "f" : "m", image: String(x.image || ""),
-    }),
-    render: (p) => `<div class="item-head">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : '<div class="avatar-ph">👤</div>'}<div style="flex:1">
-      <div class="item-title">${esc(p.name)}</div>
-      <div class="muted">${[p.role, optLabel(CATS, p.category), p.exp].filter(Boolean).map(esc).join(" · ")}</div>
-      ${p.image ? "" : '<div class="muted" style="color:#b45309">بلا صورة — أضف صورة ليظهر بشكل أفضل</div>'}</div></div>`,
-  },
-  labTests: {
-    tab: "التحاليل والباقات", one: "تحليل", collection: "labTests",
-    fields: [
-      { key: "name", label: "اسم التحليل أو الباقة", type: "text", required: true },
-      { key: "en", label: "الاسم بالإنجليزية", type: "text", ltr: true },
-      { key: "group", label: "المجموعة", type: "select", options: LAB_GROUPS, required: true },
-      { key: "price", label: () => `السعر (${sym()})`, type: "number", required: true },
-      { key: "oldPrice", label: "السعر قبل الخصم (اختياري)", type: "number" },
-      { key: "tests", label: "التحاليل المشمولة (كل تحليل في سطر)", type: "lines", required: true },
-      { key: "fasting", label: "ساعات الصيام (0 = بدون صيام)", type: "number" },
-      { key: "fastingNote", label: "ملاحظة التحضير (اختياري)", type: "text" },
-      { key: "tat", label: "زمن ظهور النتيجة (مثال: 24 ساعة)", type: "text" },
-      { key: "tatH", label: "أقصى ساعات لظهور النتيجة (للترتيب)", type: "number" },
-      { key: "pop", label: "مؤشر الطلب (أعلى = يظهر أولاً في «الأكثر طلباً»)", type: "number" },
-      { key: "badge", label: "شارة — اختياري", type: "text" },
-      { key: "active", label: "متاح للحجز", type: "bool", default: true },
-    ],
-    render: (t) => `
-      <div class="item-head">
-        <div style="flex:1">
-          <div class="item-title">${esc(t.name)}${t.badge ? `<span class="badge">${esc(t.badge)}</span>` : ""}${t.active === false ? '<span class="badge off">متوقف</span>' : ""}</div>
-          <div class="muted">${[optLabel(LAB_GROUPS, t.group), (t.tests || []).length + " تحليل", t.fasting ? `صيام ${t.fasting} ساعات` : "بدون صيام", t.tat].filter(Boolean).map(esc).join(" · ")}</div>
-        </div>
-        <div class="price">${fmtPrice(t.price)}${t.oldPrice ? `<div class="old">${fmtPrice(t.oldPrice)}</div>` : ""}</div>
-      </div>`,
-  },
-  categories: {
-    tab: "التخصصات", one: "تخصص", collection: "categories", fixed: true, titleKey: "label",
-    fields: [
-      { key: "label", label: "الاسم المختصر", type: "text", required: true },
-      { key: "title", label: "العنوان في صفحة الخدمات", type: "text" },
-      { key: "summary", label: "الوصف", type: "textarea" },
-      { key: "teaser", label: "نص «يبدأ من» في الرئيسية", type: "text" },
-      { key: "image", label: "الصورة", type: "image" },
-      { key: "icon", label: "الأيقونة", type: "icon" },
-      { key: "active", label: "ظاهر في التطبيق", type: "bool", default: true },
-    ],
-    render: (c) => `<div class="item-head">${c.image ? `<img src="${esc(c.image)}" alt="" loading="lazy">` : ""}<div style="flex:1">
-      <div class="item-title">${esc(c.label)}${c.active === false ? '<span class="badge off">مخفي</span>' : ""}</div>
-      <div class="muted">${esc(c.teaser || "")}</div></div></div>`,
-  },
-  cities: {
-    tab: "المدن والأحياء", one: "مدينة", collection: "cities",
-    fields: [
-      { key: "name", label: "اسم المدينة", type: "text", required: true },
-      { key: "eta", label: "متوسط زمن الوصول (مثال: 40–60 دقيقة)", type: "text" },
-      { key: "districts", label: "الأحياء المغطّاة (كل حي في سطر) — مطلوبة لتظهر المدينة", type: "lines" },
-      { key: "active", label: "الخدمة متوفرة في هذه المدينة", type: "bool", default: true },
-    ],
-    render: (c) => `<div class="item-title">${esc(c.name)}${c.active === false ? '<span class="badge off">متوقفة</span>' : ""}${!(c.districts || []).length ? '<span class="badge off">أضف الأحياء</span>' : ""}</div>
-      <div class="muted">${esc(c.eta || "")}${(c.districts || []).length ? " · " + c.districts.length + " حي: " + c.districts.slice(0, 6).map(esc).join("، ") + (c.districts.length > 6 ? "…" : "") : ""}</div>`,
-  },
-  faq: {
-    tab: "الأسئلة الشائعة", one: "سؤال", collection: "faq",
-    fields: [
-      { key: "q", label: "السؤال", type: "text", required: true },
-      { key: "a", label: "الجواب", type: "textarea", required: true },
-      { key: "active", label: "ظاهر في التطبيق", type: "bool", default: true },
-    ],
-    titleKey: "q",
-  },
-};
-const cache = {}; // collection -> [{id, ...}]
-
-const TABS = [
-  ["services", "الخدمات والأسعار"], ["team", "الأطباء"], ["labTests", "التحاليل"], ["categories", "التخصصات"], ["cities", "المدن"],
-  ["pricing", "الرسوم والخصومات"], ["hours", "أوقات العمل"], ["contact", "التواصل والترخيص"],
-  ["content", "النصوص"], ["lists", "قوائم المحتوى"], ["media", "الصور والوسائط"], ["theme", "المظهر والألوان"],
-  ["sections", "أقسام الرئيسية"], ["faq", "الأسئلة الشائعة"], ["advanced", "متقدّم"],
-];
-
-// ================= المصادقة =================
+/* ================= الدخول ================= */
 $("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  $("loginBtn").disabled = true;
   try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value); }
-  catch (err) { toast(errMsg(err), true); }
-  finally { $("loginBtn").disabled = false; }
+  catch { toast("البريد أو كلمة المرور غير صحيحة", true); }
 });
-$("resetLink").addEventListener("click", async (e) => {
-  e.preventDefault();
+$("resetBtn").addEventListener("click", async () => {
   const email = $("email").value.trim();
   if (!email) return toast("اكتب بريدك أولاً", true);
-  run(() => sendPasswordResetEmail(auth, email), "أُرسل رابط إعادة التعيين إلى بريدك");
+  try { await sendPasswordResetEmail(auth, email); toast("أرسلنا رابط إعادة التعيين إلى بريدك"); } catch { toast("تعذّر الإرسال", true); }
 });
-const doLogout = () => signOut(auth);
-$("logoutBtn").addEventListener("click", doLogout);
-$("deniedLogout").addEventListener("click", doLogout);
+$("logoutBtn").addEventListener("click", () => signOut(auth));
 
-function show(view) {
-  for (const v of ["loginView", "deniedView", "appView"]) $(v).classList.toggle("hidden", v !== view);
-}
-let unsubs = [];
-onAuthStateChanged(auth, async (user) => {
-  unsubs.forEach((u) => u()); unsubs = [];
-  if (!user) return show("loginView");
-  let isAdmin = false;
-  try { isAdmin = (await getDoc(doc(db, "admins", user.uid))).exists(); } catch {}
-  if (!isAdmin) {
-    $("deniedEmail").textContent = user.email; $("deniedUid").value = user.uid;
-    return show("deniedView");
-  }
-  show("appView");
-  start();
+let user = null;
+const unsubs = [];
+onAuthStateChanged(auth, async (u) => {
+  user = u;
+  unsubs.splice(0).forEach((f) => f());
+  ["loginView", "deniedView", "appView"].forEach((v) => $(v).classList.add("hidden"));
+  $("logoutBtn").classList.toggle("hidden", !u);
+  if (!u) return $("loginView").classList.remove("hidden");
+  const admin = await getDoc(doc(db, "admins", u.uid)).catch(() => null);
+  if (!admin?.exists()) { $("deniedUid").textContent = u.uid; return $("deniedView").classList.remove("hidden"); }
+  $("appView").classList.remove("hidden");
+  startContent();
+  loadOverview();
 });
 
-// ================= التبويبات =================
-function buildTabs() {
-  $("tabs").innerHTML = TABS.map(([k, l], i) => `<button data-tab="${k}" class="${i === 0 ? "active" : ""}">${l}</button>`).join("");
-  $("listPanels").innerHTML = Object.entries(LISTS).map(([k, L]) => `
-    <div data-panel="${k}" class="${k === "services" ? "" : "hidden"}">
-      <div class="card">
-        <div class="item-head"><h2 style="margin:0">${L.tab}</h2>
-          ${L.fixed ? "" : `<button class="primary" data-add="${k}">+ ${L.one}</button>`}</div>
-        ${k === "services" ? '<p class="muted" id="currencyNote"></p>' : L.help ? `<p class="muted">${esc(L.help)}</p>` : '<div style="height:10px"></div>'}
-        <div id="list-${k}"></div>
-      </div>
-    </div>`).join("");
-}
+/* ================= التبويبات ================= */
 $("tabs").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-tab]"); if (!b) return;
   document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("active", x === b));
   document.querySelectorAll("[data-panel]").forEach((p) => p.classList.toggle("hidden", p.dataset.panel !== b.dataset.tab));
-  if (b.dataset.tab === "advanced") renderAdvCollections();
 });
 
-// ================= الاستماع للبيانات =================
-function start() {
-  buildTabs();
-  unsubs.push(onSnapshot(doc(db, "settings", "app"), (snap) => {
-    settings = snap.data() || {};
-    renderHours(); renderContact(); renderPricing();
-    Object.keys(LISTS).forEach(renderList);
-  }, (e) => toast(errMsg(e), true)));
-  unsubs.push(onSnapshot(doc(db, "settings", "texts"), (snap) => {
-    texts = snap.data() || {};
-    renderContent();
-    renderFieldEditor($("textsEditor"), "settings", "texts", texts, { exclude: knownTextKeys(), merge: true });
-  }, (e) => toast(errMsg(e), true)));
-  unsubs.push(onSnapshot(doc(db, "settings", "site"), (snap) => {
-    site = snap.data() || {};
-    renderMediaMain(); renderTheme(); renderSections();
-  }, (e) => toast(errMsg(e), true)));
-  unsubs.push(onSnapshot(collection(db, "content"), (snap) => {
-    contentDocs = Object.fromEntries(snap.docs.map((d) => [d.id, d.data().value]));
-    renderContentLists();
-    for (const [k, L] of Object.entries(LISTS)) if (L.arrayDoc) {
-      const v = contentDocs[L.arrayDoc];
-      cache[k] = Array.isArray(v) ? v.filter((x) => x && typeof x === "object").map((x) => ({ ...x })) : [];
-      renderList(k);
-    }
-  }, (e) => toast(errMsg(e), true)));
-  for (const k of Object.keys(LISTS)) {
-    if (LISTS[k].arrayDoc) continue;
-    unsubs.push(onSnapshot(collection(db, LISTS[k].collection), (snap) => {
-      cache[k] = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(byOrder);
-      renderList(k);
-      if (k === "categories") renderList("services");
-      renderMediaItems();
-    }, (e) => toast(errMsg(e), true)));
-  }
-}
+/* ================= بيانات الخادم ================= */
+const S = { orders: [], users: [], applications: [], messages: [], otp: false };
+window.__state = S;
 
-// ================= القوائم العامة =================
-function renderList(k) {
-  const L = LISTS[k], list = cache[k] || [], el = $("list-" + k);
-  if (!el) return;
-  if (k === "services" && $("currencyNote")) $("currencyNote").textContent = `الأسعار بـ${settings.currencyName || "الدينار العراقي"} (${sym()})`;
-  const tk = L.titleKey || "name";
-  el.innerHTML = list.length ? list.map((x, i) => `
-    <div class="item ${x.active === false ? "off" : ""}">
-      ${L.render ? L.render(x) : `<div class="item-title">${esc(x[tk])}${x.active === false ? '<span class="badge off">مخفي</span>' : ""}</div>
-        ${x.a ? `<div class="muted">${esc(x.a)}</div>` : ""}`}
-      <div class="row" style="margin-top:10px">
-        <button class="small" data-act="edit" data-k="${k}" data-id="${x.id}">تعديل</button>
-        ${L.noToggle ? "" : `<button class="small" data-act="toggle" data-k="${k}" data-id="${x.id}">${x.active === false ? "إظهار" : "إخفاء"}</button>`}
-        <button class="small" data-act="up" data-k="${k}" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="لأعلى">▲</button>
-        <button class="small" data-act="down" data-k="${k}" data-i="${i}" ${i === list.length - 1 ? "disabled" : ""} aria-label="لأسفل">▼</button>
-        ${L.fixed ? "" : `<button class="small danger" data-act="del" data-k="${k}" data-id="${x.id}">حذف</button>`}
-      </div>
-    </div>`).join("") : `<p class="muted">لا يوجد شيء بعد. اضغط «+ ${L.one}».</p>`;
-}
-document.addEventListener("click", async (e) => {
-  const add = e.target.closest("[data-add]");
-  if (add) return openForm(add.dataset.add, null);
-  const b = e.target.closest("button[data-act]"); if (!b) return;
-  const k = b.dataset.k, L = LISTS[k], list = cache[k] || [];
-  const col = L.collection;
-  if (L.arrayDoc && b.dataset.act !== "edit") {
-    let arr = [...list];
-    if (b.dataset.act === "del") {
-      const x = list.find((y) => y.id === b.dataset.id);
-      if (!confirm(`حذف «${x.name}» نهائياً؟`)) return;
-      arr = arr.filter((y) => y.id !== x.id);
-    } else if (b.dataset.act === "up" || b.dataset.act === "down") {
-      const i = +b.dataset.i, j = b.dataset.act === "up" ? i - 1 : i + 1;
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    } else return;
-    return saveArrayList(k, arr, b.dataset.act === "del" ? "تم الحذف" : null);
-  }
-  if (b.dataset.act === "edit") return openForm(k, list.find((x) => x.id === b.dataset.id));
-  if (b.dataset.act === "toggle") {
-    const x = list.find((y) => y.id === b.dataset.id);
-    return run(() => updateDoc(doc(db, col, x.id), { active: x.active === false, updatedAt: serverTimestamp() }));
-  }
-  if (b.dataset.act === "del") {
-    const x = list.find((y) => y.id === b.dataset.id);
-    if (!confirm(`حذف «${x[L.titleKey || "name"]}» نهائياً؟`)) return;
-    return run(() => deleteDoc(doc(db, col, x.id)), "تم الحذف");
-  }
-  if (b.dataset.act === "up" || b.dataset.act === "down") {
-    const i = +b.dataset.i, j = b.dataset.act === "up" ? i - 1 : i + 1;
-    const arr = [...list]; [arr[i], arr[j]] = [arr[j], arr[i]];
-    const batch = writeBatch(db);
-    arr.forEach((x, n) => { if (x.order !== n + 1) batch.update(doc(db, col, x.id), { order: n + 1 }); });
-    return run(() => batch.commit(), null);
-  }
-});
-
-// ---------- قوائم محفوظة كمصفوفة في مستند واحد (content/TEAM) ----------
-const MAX_DOC_CHARS = 900000; // حد Firestore للمستند 1MB
-async function saveArrayList(k, arr, okMsg = "تم الحفظ") {
-  const L = LISTS[k];
-  const value = arr.map(L.normalize);
-  if (L.arrayDoc === "TEAM" && !value.length) return toast("يجب أن يبقى طبيب واحد على الأقل", true), false;
-  if (JSON.stringify(value).length > MAX_DOC_CHARS)
-    return toast("حجم الصور كبير جداً لهذا العدد من الأطباء. استخدم صوراً أصغر أو رابط صورة بدل الرفع.", true), false;
-  return run(() => setDoc(doc(db, "content", L.arrayDoc), { value, updatedAt: serverTimestamp() }), okMsg);
-}
-
-// ---------- النموذج العام ----------
-let formCtx = null;
-function fieldInput(f, v) {
-  const id = "f_" + f.key;
-  const label = typeof f.label === "function" ? f.label() : f.label;
-  if (f.type === "bool")
-    return `<label class="toggle"><input type="checkbox" id="${id}" ${v ?? f.default ? "checked" : ""}> ${esc(label)}</label>`;
-  let input;
-  if (f.type === "textarea") input = `<textarea id="${id}">${esc(v)}</textarea>`;
-  else if (f.type === "lines") input = `<textarea id="${id}">${esc((v || []).join("\n"))}</textarea>`;
-  else if (f.type === "decimal") input = `<input id="${id}" type="number" step="any" min="0" max="5" dir="ltr" value="${esc(v)}">`;
-  else if (f.type === "icon") {
-    const names = DEF?.icons || [];
-    if (!names.length) input = `<input id="${id}" dir="ltr" value="${esc(v)}">`;
-    else input = `<select id="${id}"><option value="">— الأيقونة الافتراضية للتخصص —</option>${names.map((n) => `<option value="${n}" ${n === v ? "selected" : ""}>${n}</option>`).join("")}</select>`;
-  }
-  else if (f.type === "number") input = `<input id="${id}" type="number" inputmode="numeric" min="0" dir="ltr" value="${esc(v)}" ${f.required ? "required" : ""}>`;
-  else if (f.type === "select")
-    input = `<select id="${id}" ${f.required ? "required" : ""}>${f.required && v ? "" : '<option value="">— اختر —</option>'}${f.options.map(([o, l]) => `<option value="${o}" ${o === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
-  else if (f.type === "ref") {
-    const opts = (cache[f.ref] || []).map((o) => `<option value="${o.id}" ${o.id === v ? "selected" : ""}>${esc(o.name || o.title)}</option>`);
-    input = `<select id="${id}"><option value="">— بدون —</option>${opts.join("")}</select>`;
-  } else if (f.type === "multiref") {
-    const sel = new Set(v || []);
-    input = `<div id="${id}" style="max-height:180px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:4px 10px">` +
-      (cache[f.ref] || []).map((o) => `<label class="toggle" style="margin:6px 0"><input type="checkbox" value="${o.id}" ${sel.has(o.id) ? "checked" : ""}> ${esc(o.name)}</label>`).join("") + "</div>";
-  } else if (f.type === "image")
-    input = imageInput(id, v, f);
-  else input = `<input id="${id}" ${f.ltr ? 'dir="ltr"' : ""} value="${esc(v)}" ${f.required ? "required" : ""}>`;
-  return `<label for="${id}">${esc(label)}</label>${input}`;
-}
-function readField(f) {
-  const el = $("f_" + f.key);
-  if (f.type === "bool") return el.checked;
-  if (f.type === "number") return el.value === "" ? null : Math.round(Number(el.value));
-  if (f.type === "decimal") return el.value === "" ? null : Math.round(Number(el.value) * 10) / 10;
-  if (f.type === "select") return el.value;
-  if (f.type === "lines") return el.value.split("\n").map((s) => s.trim()).filter(Boolean);
-  if (f.type === "multiref") return [...el.querySelectorAll("input:checked")].map((i) => i.value);
-  if (f.type === "image") return el.dataset.data || el.value.trim();
-  return el.value.trim();
-}
-function openForm(k, item) {
-  const L = LISTS[k];
-  formCtx = { k, id: item?.id || null };
-  $("formTitle").textContent = (item ? "تعديل " : "إضافة ") + L.one;
-  $("formFields").innerHTML = L.fields.map((f) => fieldInput(f, item ? item[f.key] : f.type === "bool" ? undefined : f.default)).join("") +
-    (item ? `<p class="muted" style="margin-top:14px">لتعديل حقول أخرى غير ظاهرة هنا استخدم تبويب «متقدّم».</p>` : "");
-  $("formDialog").showModal();
-}
-$("formCancel").addEventListener("click", () => $("formDialog").close());
-$("genericForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const L = LISTS[formCtx.k];
-  const data = { updatedAt: serverTimestamp() };
-  for (const f of L.fields) data[f.key] = readField(f);
-  const missing = L.fields.find((f) => f.required && (Array.isArray(data[f.key]) ? !data[f.key].length : data[f.key] === "" || data[f.key] === null));
-  if (missing) return toast(`أكمل الحقل: ${typeof missing.label === "function" ? missing.label() : missing.label}`, true);
-  $("formSave").disabled = true;
-  if (L.arrayDoc) {
-    delete data.updatedAt;
-    const list = cache[formCtx.k] || [];
-    const arr = formCtx.id ? list.map((x) => (x.id === formCtx.id ? { ...x, ...data } : x)) : [...list, data];
-    const saved = await saveArrayList(formCtx.k, arr);
-    $("formSave").disabled = false;
-    if (saved) $("formDialog").close();
-    return;
-  }
-  const ok = await run(async () => {
-    if (formCtx.id) await updateDoc(doc(db, L.collection, formCtx.id), data);
-    else {
-      data.order = Math.max(0, ...(cache[formCtx.k] || []).map((x) => x.order || 0)) + 1;
-      await addDoc(collection(db, L.collection), data);
-    }
+async function api(path, body) {
+  const token = await user.getIdToken();
+  const res = await fetch(API + path, {
+    method: body ? "POST" : "GET",
+    headers: { Authorization: `Bearer ${token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
   });
-  $("formSave").disabled = false;
-  if (ok) $("formDialog").close();
-});
-
-// ================= أوقات العمل =================
-const DAYS = [["sat", "السبت"], ["sun", "الأحد"], ["mon", "الاثنين"], ["tue", "الثلاثاء"], ["wed", "الأربعاء"], ["thu", "الخميس"], ["fri", "الجمعة"]];
-function renderHours() {
-  const h = settings.workingHours || {};
-  $("hoursList").innerHTML = DAYS.map(([k, label]) => {
-    const d = h[k] || {};
-    return `<div class="hours-row"><span>${label}</span>
-      <input type="time" data-open="${k}" value="${esc(d.open || "")}" dir="ltr">
-      <input type="time" data-close="${k}" value="${esc(d.close || "")}" dir="ltr">
-      <input type="checkbox" data-closed="${k}" ${d.closed ? "checked" : ""} aria-label="مغلق ${label}"></div>`;
-  }).join("");
-  $("hoursNote").value = settings.workingHoursNote || "";
-}
-$("saveHours").addEventListener("click", () => {
-  const workingHours = {};
-  for (const [k] of DAYS) workingHours[k] = {
-    open: document.querySelector(`[data-open="${k}"]`).value,
-    close: document.querySelector(`[data-close="${k}"]`).value,
-    closed: document.querySelector(`[data-closed="${k}"]`).checked,
-  };
-  run(() => setDoc(doc(db, "settings", "app"),
-    { workingHours, workingHoursNote: $("hoursNote").value.trim(), updatedAt: serverTimestamp() }, { merge: true }),
-    "تم حفظ أوقات العمل");
-});
-
-// ================= التواصل والعملة =================
-const CONTACT = [
-  ["phone", "رقم الهاتف للاتصال (07XXXXXXXXX)", "tel"], ["phoneDisplay", "طريقة عرض الرقم (اختياري، مثل 0770 123 4567)", "text"],
-  ["whatsapp", "واتساب", "tel"], ["email", "البريد الإلكتروني", "email"], ["privacyEmail", "بريد طلبات الخصوصية", "email"],
-  ["address", "العنوان", "text"], ["hours", "نص أوقات خدمة العملاء", "text"], ["emergency", "رقم الطوارئ", "tel"], ["social", "حساب التواصل الاجتماعي", "text"],
-];
-const LICENSE = [
-  ["moh", "رقم ترخيص وزارة الصحة"], ["cr", "رقم السجل التجاري"], ["activity", "نوع النشاط"],
-  ["validUntil", "صالح حتى (مثال: 2027/12/31)"], ["cities", "نطاق الخدمة (مثال: 6 مدن)"],
-];
-function renderContact() {
-  const c = settings.contact || {};
-  $("contactFields").innerHTML = CONTACT.map(([k, l, t]) =>
-    `<label for="c_${k}">${l}</label><input id="c_${k}" type="${t}" ${t === "text" ? "" : 'dir="ltr"'} value="${esc(c[k])}">`).join("");
-  const lic = settings.license || {};
-  $("licenseFields").innerHTML = LICENSE.map(([k, l]) =>
-    `<label for="l_${k}">${l}</label><input id="l_${k}" value="${esc(lic[k])}">`).join("");
-  $("currencyName").value = settings.currencyName || "الدينار العراقي";
-  $("currencySymbol").value = settings.currencySymbol || "د.ع";
-  $("currencyCode").value = settings.currency || "IQD";
-}
-$("saveContact").addEventListener("click", () => {
-  const contact = { ...(settings.contact || {}) };
-  for (const [k] of CONTACT) contact[k] = $("c_" + k).value.trim();
-  if (contact.phone && !/^0?7\d{9}$/.test(contact.phone.replace(/\s/g, ""))) return toast("رقم الهاتف العراقي يبدأ بـ 07 ويتكوّن من 11 رقماً", true);
-  const license = { ...(settings.license || {}) };
-  for (const [k] of LICENSE) license[k] = $("l_" + k).value.trim();
-  run(() => setDoc(doc(db, "settings", "app"), {
-    contact, license,
-    currencyName: $("currencyName").value.trim() || "الدينار العراقي",
-    currencySymbol: $("currencySymbol").value.trim() || "د.ع",
-    currency: $("currencyCode").value.trim() || "IQD",
-    updatedAt: serverTimestamp(),
-  }, { merge: true }));
-});
-
-// ================= الرسوم والخصومات =================
-const PRICING = [
-  ["LAB_COLLECTION_FEE", "رسوم السحب المنزلي للتحاليل", "money"],
-  ["LAB_FREE_THRESHOLD", "السحب مجاني للطلبات من", "money"],
-  ["EXPRESS_FEE", "رسوم الزيارة العاجلة", "money"],
-  ["EXPRESS_FROM_HOUR", "الزيارة العاجلة متاحة من الساعة (0–23)", "hour"],
-  ["EXPRESS_TO_HOUR", "حتى الساعة (0–24)", "hour"],
-  ["BOOKING_DAYS_AHEAD", "أيام الحجز المتاحة مسبقاً", "int"],
-  ["CANCEL_FREE_HOURS", "الإلغاء المجاني قبل الموعد بـ (ساعات)", "int"],
-  ["CANCEL_LATE_FEE", "رسوم الإلغاء المتأخر", "money"],
-  ["COUPON_PCT", "كوبون WATEEN15: نسبة الخصم %", "pct"],
-  ["COUPON_PCT_CAP", "كوبون WATEEN15: أقصى خصم", "money"],
-  ["COUPON_FLAT", "كوبون FIRST50: مبلغ الخصم", "money"],
-  ["COUPON_FLAT_MIN", "كوبون FIRST50: أقل قيمة طلب", "money"],
-  ["VAT_RATE", "الضريبة % (0 = بدون ضريبة)", "pct"],
-];
-const PRICING_DEFAULTS = { LAB_COLLECTION_FEE: 28000, LAB_FREE_THRESHOLD: 70000, EXPRESS_FEE: 35000, EXPRESS_FROM_HOUR: 6, EXPRESS_TO_HOUR: 22,
-  BOOKING_DAYS_AHEAD: 14, CANCEL_FREE_HOURS: 3, CANCEL_LATE_FEE: 18000, COUPON_PCT: 0.15, COUPON_PCT_CAP: 53000, COUPON_FLAT: 18000, COUPON_FLAT_MIN: 70000, VAT_RATE: 0 };
-function renderPricing() {
-  const pr = { ...PRICING_DEFAULTS, ...(settings.pricing || {}) };
-  $("pricingFields").innerHTML = PRICING.map(([k, l, t]) => {
-    const v = t === "pct" ? Math.round(Number(pr[k]) * 1000) / 10 : pr[k];
-    return `<label for="p_${k}">${esc(l)}${t === "money" ? ` (${esc(sym())})` : ""}</label><input id="p_${k}" type="number" inputmode="decimal" dir="ltr" min="0" step="${t === "pct" ? "0.1" : "1"}" value="${esc(v)}">`;
-  }).join("");
-}
-$("savePricing").addEventListener("click", () => {
-  const pricing = { ...(settings.pricing || {}) };
-  for (const [k, l, t] of PRICING) {
-    const raw = $("p_" + k).value.trim();
-    const n = Number(raw);
-    if (raw === "" || !Number.isFinite(n) || n < 0) return toast(`قيمة غير صالحة: ${l}`, true);
-    if (t === "hour" && n > 24) return toast(`الساعة بين 0 و24: ${l}`, true);
-    if (t === "pct" && n > 100) return toast(`النسبة بين 0 و100: ${l}`, true);
-    pricing[k] = t === "pct" ? n / 100 : Math.round(n);
-  }
-  run(() => setDoc(doc(db, "settings", "app"), { pricing, updatedAt: serverTimestamp() }, { merge: true }), "تم حفظ الرسوم");
-});
-
-// ================= قوائم المحتوى (content/{الاسم}.value) =================
-const CONTENT_LISTS = [
-  ["TESTIMONIALS", "آراء المرضى", "json"], ["HOW_IT_WORKS", "خطوات «كيف نعمل»", "json"],
-  ["STATS", "الإحصائيات في الرئيسية", "json"], ["TRUST_STRIP", "شريط الثقة", "json"], ["TRUST_CARDS", "بطاقات الثقة (صفحة المزيد)", "json"],
-  ["QUICK_SEARCH_TAGS", "كلمات البحث السريع", "json"], ["LAB_HIGHLIGHTS", "مزايا المختبر", "json"],
-  ["FEATURED_LAB_IDS", "التحاليل المميزة في صفحة الخدمات (معرّف كل تحليل في سطر)", "lines"],
-  ["PRIVACY_POLICY", "سياسة الخصوصية (كل بند في سطر)", "lines"], ["TERMS", "الشروط والأحكام (كل بند في سطر)", "lines"],
-  ["COUPONS", "وصف الكوبونات", "json"], ["TRACK_STAGES", "مراحل تتبع الطلب", "json"],
-];
-let contentDocs = {};
-function renderContentLists() {
-  const open = new Set([...document.querySelectorAll("#contentLists details[open]")].map((d) => d.dataset.k));
-  $("contentLists").innerHTML = CONTENT_LISTS.map(([k, l, t]) => {
-    const v = contentDocs[k];
-    const text = t === "lines" ? (Array.isArray(v) ? v.join("\n") : "") : JSON.stringify(v ?? [], null, 2);
-    return `<details class="item" data-k="${k}" ${open.has(k) ? "open" : ""}><summary class="item-title" style="cursor:pointer">${esc(l)} <span class="muted">(${Array.isArray(v) ? v.length : 0})</span></summary>
-      <textarea id="cl_${k}" ${t === "json" ? 'dir="ltr" style="font-family:monospace;font-size:13px;min-height:220px"' : 'style="min-height:160px"'}>${esc(text)}</textarea>
-      <div class="actions"><button class="primary small" data-savelist="${k}">حفظ</button></div></details>`;
-  }).join("");
-}
-document.addEventListener("click", (e) => {
-  const k = e.target.dataset?.savelist; if (!k) return;
-  const [, l, t] = CONTENT_LISTS.find((c) => c[0] === k);
-  const raw = $("cl_" + k).value;
-  let value;
-  if (t === "lines") value = raw.split("\n").map((x) => x.trim()).filter(Boolean);
-  else {
-    try { value = JSON.parse(raw); } catch (err) { return toast(`صيغة JSON غير صحيحة في «${l}»: ${err.message}`, true); }
-    if (!Array.isArray(value)) return toast(`«${l}» يجب أن تكون قائمة [ ... ]`, true);
-  }
-  run(() => setDoc(doc(db, "content", k), { value, updatedAt: serverTimestamp() }), "تم الحفظ");
-});
-
-// ================= محرّر الحقول (نصوص التطبيق + متقدّم) =================
-const TEXT_LABELS = {};
-const TYPES = [["string", "نص"], ["number", "رقم"], ["boolean", "نعم/لا"], ["json", "قائمة / مجموعة (JSON)"]];
-function typeOf(v) {
-  if (v instanceof Timestamp) return "timestamp";
-  if (typeof v === "number") return "number";
-  if (typeof v === "boolean") return "boolean";
-  if (v !== null && typeof v === "object") return "json";
-  return "string";
-}
-function valueInput(type, v) {
-  if (type === "boolean") return `<select class="fv"><option value="true" ${v === true ? "selected" : ""}>نعم</option><option value="false" ${v !== true ? "selected" : ""}>لا</option></select>`;
-  if (type === "number") return `<input class="fv" type="number" dir="ltr" value="${esc(v)}">`;
-  if (type === "json") return `<textarea class="fv" dir="ltr" style="font-family:monospace;font-size:14px">${esc(JSON.stringify(v ?? [], null, 2))}</textarea>`;
-  if (type === "timestamp") return `<input class="fv" readonly dir="ltr" value="${esc(v?.toDate?.().toLocaleString("en-GB") || "")}">`;
-  return `<textarea class="fv" style="min-height:48px">${esc(v)}</textarea>`;
-}
-function renderFieldEditor(container, col, id, data, opts = {}) {
-  const keys = Object.keys(data).filter((k) => k !== "updatedAt" && !(opts.exclude || []).includes(k)).sort();
-  container._original = data;
-  container.innerHTML = keys.map((k) => {
-    const v = data[k], t = typeOf(v);
-    return `<div class="field-row" data-key="${esc(k)}" data-type="${t}">
-      <div class="row"><div class="key">${esc(TEXT_LABELS[k] ? TEXT_LABELS[k] + " · " + k : k)}</div>
-        ${t === "timestamp" ? "" : `<select class="ft" style="flex:0 0 auto;width:auto">${TYPES.map(([tv, tl]) => `<option value="${tv}" ${tv === t ? "selected" : ""}>${tl}</option>`).join("")}</select>`}
-        <button class="small danger fdel" style="flex:0 0 auto" aria-label="حذف الحقل">✕</button></div>
-      ${valueInput(t, v)}
-    </div>`;
-  }).join("") + `
-    <div class="row" style="margin-top:10px">
-      <input class="newkey" dir="ltr" placeholder="${opts.merge ? "اسم النص الجديد (بالإنجليزية)" : "اسم الحقل الجديد (بالإنجليزية)"}">
-      <button class="small addfield" style="flex:0 0 auto">+ حقل</button>
-    </div>
-    <div class="actions"><button class="primary savefields">حفظ التغييرات</button></div>`;
-  container.onchange = (e) => {
-    if (!e.target.classList.contains("ft")) return;
-    const row = e.target.closest(".field-row");
-    const old = readRow(row, true);
-    row.dataset.type = e.target.value;
-    row.querySelector(".fv").outerHTML = valueInput(e.target.value, convert(old, e.target.value));
-  };
-  container.onclick = async (e) => {
-    if (e.target.classList.contains("fdel")) {
-      const row = e.target.closest(".field-row");
-      if (confirm(`حذف الحقل «${row.dataset.key}»؟ (يُحذف عند الحفظ)`)) row.remove();
-    } else if (e.target.classList.contains("addfield")) {
-      const inp = container.querySelector(".newkey"); const k = inp.value.trim();
-      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(k)) return toast("اسم الحقل: حروف إنجليزية وأرقام و _ فقط", true);
-      if (container.querySelector(`.field-row[data-key="${k}"]`) || (opts.exclude || []).includes(k)) return toast("الحقل موجود", true);
-      const div = document.createElement("div");
-      div.className = "field-row"; div.dataset.key = k; div.dataset.type = "string";
-      div.innerHTML = `<div class="row"><div class="key">${esc(k)}</div>
-        <select class="ft" style="flex:0 0 auto;width:auto">${TYPES.map(([tv, tl]) => `<option value="${tv}">${tl}</option>`).join("")}</select>
-        <button class="small danger fdel" style="flex:0 0 auto">✕</button></div>${valueInput("string", "")}`;
-      inp.closest(".row").before(div); inp.value = "";
-    } else if (e.target.classList.contains("savefields")) {
-      let out;
-      try {
-        out = {};
-        container.querySelectorAll(".field-row").forEach((row) => {
-          const k = row.dataset.key;
-          out[k] = row.dataset.type === "timestamp" ? container._original[k] : readRow(row);
-        });
-      } catch (err) { return toast(err.message, true); }
-      out.updatedAt = serverTimestamp();
-      if (opts.merge) for (const k of Object.keys(container._original))
-        if (!(k in out) && !(opts.exclude || []).includes(k)) out[k] = deleteField();
-      e.target.disabled = true;
-      await run(() => setDoc(doc(db, col, id), out, opts.merge ? { merge: true } : undefined));
-      e.target.disabled = false;
-    }
-  };
-}
-function convert(v, type) {
-  if (type === "number") return Number(v) || 0;
-  if (type === "boolean") return v === true || v === "true";
-  if (type === "json") return typeof v === "object" ? v : [];
-  return typeof v === "object" ? JSON.stringify(v) : String(v ?? "");
-}
-function readRow(row, loose = false) {
-  const t = row.dataset.type, el = row.querySelector(".fv");
-  if (t === "number") return Number(el.value) || 0;
-  if (t === "boolean") return el.value === "true";
-  if (t === "json") {
-    try { return JSON.parse(el.value || "null"); }
-    catch { if (loose) return el.value; throw new Error(`صيغة JSON غير صحيحة في الحقل «${row.dataset.key}»`); }
-  }
-  return el.value;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || `خطأ ${res.status}`);
+  return data;
 }
 
-// ---------- المتقدّم ----------
-const BASE_COLLECTIONS = ["services", "labTests", "categories", "cities", "faq", "content", "settings"];
-let advUnsub = null, advCol = null, advDocs = [];
-async function renderAdvCollections() {
-  let extra = [];
-  try { extra = (await getDoc(doc(db, "settings", "panel"))).data()?.collections || []; } catch {}
-  const all = [...new Set([...BASE_COLLECTIONS, ...extra])];
-  const sel = $("advCollection");
-  const cur = advCol || sel.value || "services";
-  sel.innerHTML = all.map((c) => `<option value="${c}" ${c === cur ? "selected" : ""}>${c}</option>`).join("");
-  openAdvCollection(cur);
-}
-function openAdvCollection(c) {
-  advCol = c; advUnsub?.(); $("advEditorCard").classList.add("hidden");
-  advUnsub = onSnapshot(collection(db, c), (snap) => {
-    advDocs = snap.docs.map((d) => ({ id: d.id, data: d.data() }));
-    $("advDocs").innerHTML = advDocs.length ? advDocs.map((d) => `
-      <div class="item"><div class="item-head">
-        <div><div class="item-title">${esc(d.data.name || d.data.title || d.data.question || d.id)}</div>
-          <div class="muted" dir="ltr" style="text-align:right">${esc(d.id)} · ${Object.keys(d.data).length} حقل</div></div>
-        <div class="row" style="flex:0 0 auto">
-          <button class="small" data-advedit="${esc(d.id)}">تعديل</button>
-          <button class="small danger" data-advdel="${esc(d.id)}">حذف</button></div>
-      </div></div>`).join("") : '<p class="muted">المجموعة فارغة.</p>';
-  }, (e) => toast(errMsg(e), true));
-  unsubs.push(() => advUnsub?.());
-}
-$("advCollection").addEventListener("change", (e) => openAdvCollection(e.target.value));
-$("advDocs").addEventListener("click", (e) => {
-  const ed = e.target.dataset.advedit, dl = e.target.dataset.advdel;
-  if (ed) {
-    const d = advDocs.find((x) => x.id === ed);
-    $("advDocTitle").textContent = `${advCol} / ${ed}`;
-    renderFieldEditor($("advEditor"), advCol, ed, d.data);
-    $("advEditorCard").classList.remove("hidden");
-    $("advEditorCard").scrollIntoView({ behavior: "smooth" });
-  } else if (dl) {
-    if (!confirm(`حذف المستند «${dl}» نهائياً؟`)) return;
-    run(() => deleteDoc(doc(db, advCol, dl)), "تم الحذف");
-    $("advEditorCard").classList.add("hidden");
-  }
-});
-$("advClose").addEventListener("click", () => $("advEditorCard").classList.add("hidden"));
-$("advNewDoc").addEventListener("click", async () => {
-  const id = prompt("معرّف المستند الجديد (بالإنجليزية، أو اتركه فارغاً ليُنشأ تلقائياً):", "");
-  if (id === null) return;
-  if (id && !/^[A-Za-z0-9_-]+$/.test(id)) return toast("المعرّف: حروف إنجليزية وأرقام و - _ فقط", true);
-  const ref = id ? doc(db, advCol, id) : doc(collection(db, advCol));
-  if (id && (await getDoc(ref)).exists()) return toast("يوجد مستند بهذا المعرّف", true);
-  const order = Math.max(0, ...advDocs.map((d) => d.data.order || 0)) + 1;
-  if (await run(() => setDoc(ref, { name: "", active: true, order, updatedAt: serverTimestamp() }), "أُنشئ المستند")) {
-    $("advDocTitle").textContent = `${advCol} / ${ref.id}`;
-    renderFieldEditor($("advEditor"), advCol, ref.id, { name: "", active: true, order });
-    $("advEditorCard").classList.remove("hidden");
-  }
-});
-$("advNewCollection").addEventListener("click", async () => {
-  const c = prompt("اسم المجموعة الجديدة (بالإنجليزية):", "");
-  if (!c) return;
-  if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(c) || c === "admins") return toast("اسم غير صالح", true);
-  const extra = (await getDoc(doc(db, "settings", "panel"))).data()?.collections || [];
-  if (await run(() => setDoc(doc(db, "settings", "panel"), { collections: [...new Set([...extra, c])] }, { merge: true }), "أُضيفت المجموعة")) {
-    advCol = c; renderAdvCollections();
-  }
-});
-
-// ================= القيم الافتراضية =================
-let DEF = null, texts = {}, site = {};
-const defaultsReady = fetch("./site-defaults.json", { cache: "no-cache" }).then((r) => r.json()).then((d) => (DEF = d));
-const knownTextKeys = () => (DEF?.textGroups || []).flatMap((g) => g.fields.map((f) => f[0]));
-
-// ================= رفع الصور =================
-// خطة Firebase المجانية لا تتضمن Storage، لذلك تُضغط الصورة في المتصفح وتُحفظ داخل Firestore.
-const MAX_IMG_CHARS = 280000; // ~210KB لكل صورة
-function imageInput(id, v, f = {}) {
-  const isData = String(v || "").startsWith("data:");
-  return `<div class="img-field">
-      <input id="${id}" type="url" dir="ltr" value="${isData ? "" : esc(v)}" ${isData ? `data-data="${esc(v)}" placeholder="صورة مرفوعة ✓"` : 'placeholder="https://..."'}>
-      <label class="upl button small">رفع صورة<input type="file" accept="image/*" data-for="${id}" ${f.maxSide ? `data-maxside="${f.maxSide}" data-maxchars="${f.maxChars}"` : ""}></label>
-      <button type="button" class="small danger" data-clearimg="${id}">إزالة</button>
-    </div>
-    <img class="preview-img ${v ? "" : "hidden"}" id="${id}_pv" src="${esc(v)}" alt="">`;
-}
-function loadImage(file) {
-  return new Promise((res, rej) => {
-    const img = new Image(); img.onload = () => res(img); img.onerror = () => rej(new Error("تعذّر قراءة الصورة"));
-    img.src = URL.createObjectURL(file);
-  });
-}
-async function compressImage(file, maxSide = 1200, maxChars = MAX_IMG_CHARS) {
-  if (!file.type.startsWith("image/")) throw new Error("الملف ليس صورة");
-  const img = await loadImage(file);
-  const keepPng = file.type === "image/png" || file.type === "image/svg+xml";
-  for (let side = maxSide; side >= 160; side = Math.round(side * 0.8)) {
-    const scale = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
-    const c = document.createElement("canvas");
-    c.width = Math.max(1, Math.round(img.naturalWidth * scale)); c.height = Math.max(1, Math.round(img.naturalHeight * scale));
-    const ctx = c.getContext("2d");
-    if (!keepPng) { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); }
-    ctx.drawImage(img, 0, 0, c.width, c.height);
-    if (keepPng) { const png = c.toDataURL("image/png"); if (png.length <= maxChars) return png; }
-    for (const q of [0.85, 0.75, 0.65, 0.55]) {
-      const jpg = c.toDataURL("image/jpeg", q);
-      if (jpg.length <= maxChars) return jpg;
-    }
-  }
-  throw new Error("الصورة كبيرة جداً، جرّب صورة أصغر");
-}
-function setImageValue(id, val) {
-  const inp = $(id); if (!inp) return;
-  const isData = String(val || "").startsWith("data:");
-  if (isData) { inp.dataset.data = val; inp.value = ""; inp.placeholder = "صورة مرفوعة ✓"; }
-  else { delete inp.dataset.data; inp.value = val || ""; inp.placeholder = "https://..."; }
-  const pv = $(id + "_pv"); if (pv) { pv.src = val || ""; pv.classList.toggle("hidden", !val); }
-}
-document.addEventListener("change", async (e) => {
-  const f = e.target; if (!(f instanceof HTMLInputElement) || f.type !== "file" || !f.dataset.for) return;
-  const file = f.files?.[0]; if (!file) return;
-  toast("جارٍ تجهيز الصورة…");
+async function loadOverview() {
   try {
-    const data = f.dataset.maxside
-      ? await compressImage(file, +f.dataset.maxside, +f.dataset.maxchars)
-      : await compressImage(file, f.dataset.for.startsWith("m_logo") ? 600 : 1200);
-    setImageValue(f.dataset.for, data);
-    if (f.dataset.autosave) await saveItemImage(f.dataset.autosave, f.dataset.for);
-    else toast(`جاهزة (${Math.round(data.length * 0.75 / 1024)}KB) — لا تنسَ الحفظ`);
-  } catch (err) { toast(err.message, true); }
-  f.value = "";
-});
-document.addEventListener("input", (e) => {
-  const inp = e.target;
-  if (inp.type === "url" && $(inp.id + "_pv")) { delete inp.dataset.data; inp.placeholder = "https://..."; const pv = $(inp.id + "_pv"); pv.src = inp.value; pv.classList.toggle("hidden", !inp.value); }
-});
-document.addEventListener("click", async (e) => {
-  const id = e.target.dataset?.clearimg; if (!id) return;
-  setImageValue(id, "");
-  const auto = e.target.dataset.autosave; if (auto) await saveItemImage(auto, id);
-});
-const imgVal = (id) => $(id).dataset.data || $(id).value.trim();
+    Object.assign(S, await api("/api/admin/overview"));
+    $("apiNotice").classList.toggle("hidden", S.otp);
+    $("apiNotice").textContent = S.otp ? "" : "التحقق برمز واتساب غير مفعّل بعد: الطلبات تُقبل دون تأكيد الرقم (تظهر بعلامة «غير مؤكَّد»). يتفعّل تلقائياً بعد ضبط حساب واتساب للأعمال على الخادم.";
+  } catch (e) {
+    $("apiNotice").classList.remove("hidden");
+    $("apiNotice").textContent = "تعذّر تحميل بيانات الخادم: " + e.message;
+  }
+  renderAll();
+}
+$("refreshBtn").addEventListener("click", loadOverview);
 
-// ================= النصوص والمحتوى =================
-function renderContent() {
-  if (!DEF) return defaultsReady.then(renderContent);
-  const active = document.activeElement?.id;
-  $("contentForm").innerHTML = DEF.textGroups.map((g) => `<div class="text-group"><h3>${esc(g.title)}</h3>` +
-    g.fields.map(([k, label, def, multi]) => `<label for="t_${k}">${esc(label)}</label>` + (multi
-      ? `<textarea id="t_${k}" placeholder="${esc(def)}">${esc(texts[k])}</textarea>`
-      : `<input id="t_${k}" placeholder="${esc(def)}" value="${esc(texts[k])}">`)).join("") + "</div>").join("");
-  if (active && $(active)) $(active).focus();
-}
-$("saveContent").addEventListener("click", () => {
-  const out = { updatedAt: serverTimestamp() };
-  for (const k of knownTextKeys()) out[k] = $("t_" + k).value.trim();
-  run(() => setDoc(doc(db, "settings", "texts"), out, { merge: true }), "تم حفظ النصوص");
-});
+function renderAll() { renderStats(); renderOrders(); renderUsers(); renderApplications(); renderMessages(); }
 
-// ================= الصور والوسائط =================
-function renderMediaMain() {
-  if (!DEF) return defaultsReady.then(renderMediaMain);
-  const m = site.media || {};
-  $("mediaMain").innerHTML = Object.entries(DEF.mediaLabels).map(([k, l]) =>
-    `<label for="m_${k}">${esc(l)}</label>${imageInput("m_" + k, m[k] || "")}`).join("");
+function renderStats() {
+  const today = new Date().toDateString();
+  const cards = [
+    ["طلبات جديدة", S.orders.filter((o) => o.status === "new").length],
+    ["طلبات اليوم", S.orders.filter((o) => new Date(o.createdAt).toDateString() === today).length],
+    ["كل الطلبات", S.orders.length],
+    ["المستخدمون", S.users.length],
+    ["طلبات انضمام جديدة", S.applications.filter((a) => a.status === "new").length],
+  ];
+  $("stats").innerHTML = cards.map(([l, n]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+  const counts = { orders: cards[0][1], applications: cards[4][1], messages: S.messages.length };
+  document.querySelectorAll("#tabs button").forEach((b) => {
+    b.querySelector(".count")?.remove();
+    const n = counts[b.dataset.tab];
+    if (n) b.insertAdjacentHTML("beforeend", `<span class="count">${n}</span>`);
+  });
 }
-$("saveMedia").addEventListener("click", () => {
-  const media = { ...(site.media || {}) };
-  for (const k of Object.keys(DEF.mediaLabels)) media[k] = imgVal("m_" + k);
-  const size = JSON.stringify({ ...site, media }).length;
-  if (size > 950000) return toast("حجم الصور الرئيسية معاً كبير جداً، استخدم صوراً أصغر أو روابط", true);
-  run(() => setDoc(doc(db, "settings", "site"), { media, updatedAt: serverTimestamp() }, { merge: true }), "تم حفظ الصور");
-});
-const MEDIA_LISTS = [["categories", "صور التخصصات", "image"]];
-function renderMediaItems() {
-  const el = $("mediaItems"); if (!el) return;
-  el.innerHTML = MEDIA_LISTS.map(([k, title, ik]) => {
-    const list = cache[k] || [];
-    if (!list.length) return "";
-    return `<h3 style="font-size:1rem;color:var(--primary);margin:12px 0 8px">${title}</h3>` + list.map((x) => {
-      const id = `mi_${k}_${x.id}`;
-      return `<div class="media-item">
-        <img class="thumb" src="${esc(x[ik] || "")}" alt="" ${x[ik] ? "" : 'style="visibility:hidden"'}>
-        <div style="flex:1;min-width:0"><div class="item-title">${esc(x.label || x.name || x.title)}</div>
-          <div class="img-field" style="margin-top:6px">
-            <label class="upl button small">رفع صورة<input type="file" accept="image/*" data-for="${id}" data-autosave="${k}/${x.id}"></label>
-            <button type="button" class="small" data-urlimg="${k}/${x.id}">رابط</button>
-            ${x[ik] ? `<button type="button" class="small danger" data-clearimg="${id}" data-autosave="${k}/${x.id}">إزالة</button>` : ""}
-          </div>
-          <input type="hidden" id="${id}">
-        </div></div>`;
-    }).join("");
-  }).join("") || '<p class="muted">أضف خدمات أو تصنيفات أولاً.</p>';
+
+function statusOptions(map, current) {
+  return Object.entries(map).map(([k, v]) => `<option value="${k}"${k === current ? " selected" : ""}>${esc(v)}</option>`).join("");
 }
-async function saveItemImage(path, inputId) {
-  const [k, id] = path.split("/");
-  const ik = (MEDIA_LISTS.find((m) => m[0] === k) || [])[2] || "image";
-  await run(() => updateDoc(doc(db, LISTS[k].collection, id), { [ik]: imgVal(inputId), updatedAt: serverTimestamp() }), "تم حفظ الصورة");
+
+/* ----- الطلبات ----- */
+$("orderFilter").innerHTML = `<option value="">كل الحالات</option>` + statusOptions(D?.orderStatus ?? {}, "");
+$("orderFilter").addEventListener("change", renderOrders);
+$("orderSearch").addEventListener("input", renderOrders);
+
+function renderOrders() {
+  const q = $("orderSearch").value.trim(); const qp = normPhone(q); const f = $("orderFilter").value;
+  const list = S.orders.filter((o) => (!f || o.status === f) && (!q || o.id.includes(q.toUpperCase()) || o.patientName.includes(q) || (qp && o.phone === qp) || o.phone.includes(q)));
+  $("list-orders").innerHTML = list.length ? list.map((o) => {
+    const svc = D?.services?.[o.service] ?? o.service;
+    const map = Number.isFinite(o.lat) && Number.isFinite(o.lng) ? `<a target="_blank" rel="noopener" href="https://maps.google.com/?q=${Number(o.lat).toFixed(6)},${Number(o.lng).toFixed(6)}">فتح الموقع على الخريطة</a>` : "<span class='muted'>لم يُرفق موقع</span>";
+    const gender = { any: "لا يهم", f: "أنثى", m: "ذكر" }[o.preferredGender] ?? "";
+    return `<article class="card" data-order="${esc(o.id)}">
+      <div class="item-head">
+        <div><div class="item-title">${esc(svc)} — ${esc(o.patientName)}</div>
+          <div class="muted ltr" style="text-align:right">${esc(o.id)} · ${esc(when(o.createdAt))}</div></div>
+        <div><span class="badge ${esc(o.status)}">${esc(D?.orderStatus?.[o.status] ?? o.status)}</span>
+          <span class="badge ${o.phoneVerified ? "ok" : "off"}">${o.phoneVerified ? "رقم مؤكَّد" : "غير مؤكَّد"}</span></div>
+      </div>
+      <dl class="kv">
+        <dt>الهاتف</dt><dd><a class="ltr" href="tel:+${esc(o.phone)}">${esc(showPhone(o.phone))}</a> · <a target="_blank" rel="noopener" href="${waLink(o.phone, `مرحباً، نتواصل معك من نبض+ بخصوص طلبك ${o.id}`)}">واتساب</a></dd>
+        <dt>العنوان</dt><dd>${esc(o.area)}\n${esc(o.addressDesc)}</dd>
+        <dt>الموقع</dt><dd>${map}</dd>
+        ${o.items?.length ? `<dt>المطلوب</dt><dd>${o.items.map(esc).join("، ")}</dd>` : ""}
+        <dt>جنس الكادر</dt><dd>${esc(gender)}</dd>
+        ${o.notes ? `<dt>ملاحظات العميل</dt><dd>${esc(o.notes)}</dd>` : ""}
+      </dl>
+      <div class="actions">
+        <select aria-label="الحالة" data-f="status">${statusOptions(D?.orderStatus ?? {}, o.status)}</select>
+        <textarea aria-label="ملاحظة داخلية" data-f="note" placeholder="ملاحظة داخلية (لا تظهر للعميل): الموعد، الكادر، السعر…">${esc(o.adminNote ?? "")}</textarea>
+        <button class="primary small" data-save-order="${esc(o.id)}">حفظ</button>
+      </div>
+    </article>`;
+  }).join("") : `<div class="card empty">لا توجد طلبات</div>`;
 }
-document.addEventListener("click", async (e) => {
-  const path = e.target.dataset?.urlimg; if (!path) return;
-  const url = prompt("الصق رابط الصورة (https://...):", "");
-  if (url === null) return;
-  if (url && !/^https:\/\//.test(url)) return toast("الرابط يجب أن يبدأ بـ https://", true);
-  const [k, id] = path.split("/");
-  const ik = (MEDIA_LISTS.find((m) => m[0] === k) || [])[2] || "image";
-  run(() => updateDoc(doc(db, LISTS[k].collection, id), { [ik]: url.trim(), updatedAt: serverTimestamp() }), "تم حفظ الصورة");
+
+$("list-orders").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-save-order]"); if (!b) return;
+  const card = b.closest("[data-order]");
+  b.disabled = true;
+  try {
+    const { order } = await api("/api/admin/orders", { id: b.dataset.saveOrder, status: card.querySelector("[data-f=status]").value, adminNote: card.querySelector("[data-f=note]").value });
+    S.orders = S.orders.map((o) => (o.id === order.id ? order : o));
+    renderStats(); renderOrders(); toast("تم حفظ الطلب");
+  } catch (err) { toast(err.message, true); b.disabled = false; }
 });
 
-// ================= المظهر والألوان =================
-const HEX = /^#[0-9A-Fa-f]{6}$/;
-let themeDraft = null;
-function renderTheme(force) {
-  if (!DEF) return defaultsReady.then(() => renderTheme(force));
-  if (themeDraft && !force && document.querySelector('[data-panel="theme"]:not(.hidden)')) return; // لا تمسح ما يعدّله المستخدم
-  themeDraft = { ...DEF.theme, ...(site.theme || {}) };
-  $("themeFields").innerHTML = Object.entries(DEF.themeLabels).map(([k, l]) => `
-    <div class="color-row"><label for="th_${k}">${esc(l)}</label>
-      <input type="color" id="th_${k}" data-th="${k}" value="${themeDraft[k]}">
-      <input class="hex" data-thx="${k}" value="${themeDraft[k]}" maxlength="7" aria-label="${esc(l)} (hex)"></div>`).join("");
-  renderThemePreview();
+/* ----- المستخدمون ----- */
+function renderUsers() {
+  $("list-users").innerHTML = S.users.length ? S.users.map((u) => `<tr>
+    <td class="ltr" style="text-align:right">${esc(showPhone(u.phone))}</td><td>${esc(u.name)}</td>
+    <td>${u.verified ? '<span class="badge ok">نعم</span>' : '<span class="badge off">لا</span>'}</td>
+    <td>${Number(u.ordersCount) || 0}</td><td>${esc(when(u.firstSeen))}</td><td>${esc(when(u.lastSeen))}</td>
+    <td><button class="small" data-user-orders="${esc(u.phone)}">الطلبات</button> <a target="_blank" rel="noopener" href="${waLink(u.phone)}">واتساب</a></td></tr>`).join("")
+    : `<tr><td colspan="7" class="empty">لا يوجد مستخدمون بعد</td></tr>`;
 }
-function renderThemePreview() {
-  // معاينة تقريبية لشاشة التطبيق الرئيسية بالألوان المختارة
-  const t = themeDraft, logo = site.media?.logo, tx = (k, d) => (texts[k] || "").trim() || d;
-  $("themePreview").innerHTML = `<div class="phone-preview" style="background:linear-gradient(${t.background},#fff 60%);color:${t.dark}">
-    <div style="padding:12px 14px;font-weight:700;display:flex;gap:8px;align-items:center">
-      ${logo ? `<img src="${esc(logo)}" alt="" style="width:32px;height:32px;border-radius:10px;object-fit:cover">` : `<span style="width:32px;height:32px;border-radius:10px;background:${t.dark};display:inline-block"></span>`}${esc(tx("appName", "وتين"))}</div>
-    <div style="padding:0 14px 14px">
-      <div style="font-weight:700;font-size:1.15rem">${esc(tx("home.heroTitle", "رعاية طبية متكاملة،"))}<br><span style="color:${t.primary}">${esc(tx("home.heroHighlight", "تصلك إلى بيتك"))}</span></div>
-      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:10px">
-        <div style="display:flex;justify-content:space-between"><b>زيارة طبيب عام</b><span style="color:${t.primary};font-weight:700">140,000 ${esc(sym())}</span></div>
-        <div style="display:flex;gap:8px;margin-top:10px">
-          <span style="flex:1;text-align:center;background:${t.primary};color:#fff;border-radius:8px;padding:8px">احجز الآن</span>
-          <span style="flex:1;text-align:center;background:${t.secondary};color:#fff;border-radius:8px;padding:8px">${esc(tx("home.ctaBook", "احجز زيارة منزلية"))}</span>
-        </div></div>
-      <div style="background:${t.dark};color:#fff;border-radius:14px;padding:12px;margin-top:10px;font-weight:700">${esc(tx("home.ctaTitle", "صحة أسرتك تستحق رعاية تأتي إليها"))}</div>
-    </div></div>`;
-}
-$("themeFields").addEventListener("input", (e) => {
-  const k = e.target.dataset.th || e.target.dataset.thx; if (!k) return;
-  let v = e.target.value.trim(); if (e.target.dataset.thx && !v.startsWith("#")) v = "#" + v;
-  if (!HEX.test(v)) return;
-  themeDraft[k] = v.toUpperCase();
-  document.querySelector(`[data-th="${k}"]`).value = v;
-  if (e.target.dataset.th) document.querySelector(`[data-thx="${k}"]`).value = v.toUpperCase();
-  renderThemePreview();
-});
-$("resetTheme").addEventListener("click", () => {
-  if (!confirm("استعادة كل الألوان إلى الافتراضية؟")) return;
-  site = { ...site, theme: { ...DEF.theme } }; themeDraft = null; renderTheme(true);
-  run(() => setDoc(doc(db, "settings", "site"), { theme: { ...DEF.theme }, updatedAt: serverTimestamp() }, { merge: true }), "استُعيدت الألوان الافتراضية");
-});
-$("saveTheme").addEventListener("click", () => {
-  for (const [k, v] of Object.entries(themeDraft)) if (!HEX.test(v)) return toast(`لون غير صالح: ${DEF.themeLabels[k]}`, true);
-  run(() => setDoc(doc(db, "settings", "site"), { theme: themeDraft, updatedAt: serverTimestamp() }, { merge: true }), "تم حفظ الألوان");
+$("list-users").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-user-orders]"); if (!b) return;
+  $("orderSearch").value = showPhone(b.dataset.userOrders).replace(/\s/g, ""); $("orderFilter").value = "";
+  document.querySelector('#tabs [data-tab="orders"]').click(); renderOrders();
 });
 
-// ================= أقسام الرئيسية =================
-let sectionsDraft = null;
-function mergeSections(saved) {
-  const def = DEF.homeSections, byKey = Object.fromEntries(def.map((d) => [d.key, d]));
-  const out = (saved || []).filter((s) => byKey[s.key]).map((s) => ({ ...byKey[s.key], visible: s.visible !== false }));
-  for (const d of def) if (!out.find((s) => s.key === d.key)) out.push({ ...d });
-  return out;
+/* ----- طلبات الانضمام ----- */
+$("appFilter").innerHTML = `<option value="">كل الطلبات</option>` + statusOptions(D?.applicationStatus ?? {}, "");
+$("appFilter").addEventListener("change", renderApplications);
+function renderApplications() {
+  const f = $("appFilter").value;
+  const list = S.applications.filter((a) => !f || a.status === f);
+  $("list-applications").innerHTML = list.length ? list.map((a) => {
+    const cv = safeUrl(a.cvUrl);
+    return `<article class="card" data-app="${esc(a.id)}">
+      <div class="item-head">
+        <div><div class="item-title">${esc(a.fullName)} — ${esc(a.specialty)}</div>
+          <div class="muted">${esc(a.governorate)}، ${esc(a.area)} · ${esc(when(a.createdAt))}</div></div>
+        <span class="badge ${esc(a.status)}">${esc(D?.applicationStatus?.[a.status] ?? a.status)}</span>
+      </div>
+      <dl class="kv">
+        <dt>الهاتف</dt><dd><a class="ltr" href="tel:+${esc(a.phone)}">${esc(showPhone(a.phone))}</a> · <a target="_blank" rel="noopener" href="${waLink(a.phone)}">واتساب</a>${a.email ? ` · <a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : ""}</dd>
+        <dt>الجنس / الميلاد</dt><dd>${a.gender === "f" ? "أنثى" : "ذكر"} · ${esc(a.birthYear)}</dd>
+        <dt>الشهادة</dt><dd>${esc(a.degree)} — ${esc(a.institution)} (${esc(a.graduationYear)})</dd>
+        <dt>رقم الإجازة</dt><dd>${esc(a.licenseNo)}</dd>
+        <dt>الخبرة</dt><dd>${esc(a.experienceYears)} سنة${a.workplace ? ` · ${esc(a.workplace)}` : ""}</dd>
+        <dt>التوفّر</dt><dd>${(a.availability ?? []).map(esc).join("، ")} · ${a.hasTransport ? "لديه وسيلة نقل" : "بدون وسيلة نقل"}</dd>
+        ${cv ? `<dt>السيرة الذاتية</dt><dd><a target="_blank" rel="noopener noreferrer" href="${esc(cv)}">فتح الرابط</a></dd>` : ""}
+        ${a.about ? `<dt>نبذة</dt><dd>${esc(a.about)}</dd>` : ""}
+      </dl>
+      <div class="actions">
+        <select aria-label="الحالة" data-f="status">${statusOptions(D?.applicationStatus ?? {}, a.status)}</select>
+        <textarea aria-label="ملاحظة داخلية" data-f="note" placeholder="ملاحظات المقابلة والتحقق من الشهادات">${esc(a.adminNote ?? "")}</textarea>
+        <button class="primary small" data-save-app="${esc(a.id)}">حفظ</button>
+      </div>
+    </article>`;
+  }).join("") : `<div class="card empty">لا توجد طلبات انضمام</div>`;
 }
-function renderSections(force) {
-  if (!DEF) return defaultsReady.then(() => renderSections(force));
-  if (sectionsDraft && !force && document.querySelector('[data-panel="sections"]:not(.hidden)')) return;
-  sectionsDraft = mergeSections(site.homeSections);
-  drawSections();
-}
-function drawSections() {
-  $("sectionsList").innerHTML = sectionsDraft.map((s, i) => `
-    <div class="item ${s.visible ? "" : "off"}"><div class="item-head" style="align-items:center">
-      <label class="toggle" style="margin:0;flex:1"><input type="checkbox" data-sec="${i}" ${s.visible ? "checked" : ""}> <span class="item-title">${esc(s.label)}</span></label>
-      <button class="small" data-secmove="${i}" data-dir="-1" ${i === 0 ? "disabled" : ""} aria-label="لأعلى">▲</button>
-      <button class="small" data-secmove="${i}" data-dir="1" ${i === sectionsDraft.length - 1 ? "disabled" : ""} aria-label="لأسفل">▼</button>
-    </div></div>`).join("");
-}
-$("sectionsList").addEventListener("change", (e) => {
-  const i = e.target.dataset.sec; if (i === undefined) return;
-  sectionsDraft[i].visible = e.target.checked; drawSections();
+$("list-applications").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-save-app]"); if (!b) return;
+  const card = b.closest("[data-app]");
+  b.disabled = true;
+  try {
+    const { application } = await api("/api/admin/applications", { id: b.dataset.saveApp, status: card.querySelector("[data-f=status]").value, adminNote: card.querySelector("[data-f=note]").value });
+    S.applications = S.applications.map((a) => (a.id === application.id ? application : a));
+    renderStats(); renderApplications(); toast("تم الحفظ");
+  } catch (err) { toast(err.message, true); b.disabled = false; }
 });
-$("sectionsList").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-secmove]"); if (!b) return;
-  const i = +b.dataset.secmove, j = i + +b.dataset.dir;
-  [sectionsDraft[i], sectionsDraft[j]] = [sectionsDraft[j], sectionsDraft[i]]; drawSections();
+
+/* ----- الرسائل ----- */
+function renderMessages() {
+  $("list-messages").innerHTML = S.messages.length ? S.messages.map((m) => `<article class="card">
+    <div class="item-head"><div class="item-title">${esc(m.name)}</div><span class="muted">${esc(when(m.createdAt))}</span></div>
+    <p style="white-space:pre-wrap;margin:8px 0">${esc(m.message)}</p>
+    <div class="muted"><a class="ltr" href="tel:+${esc(m.phone)}">${esc(showPhone(m.phone))}</a> · <a target="_blank" rel="noopener" href="${waLink(m.phone)}">ردّ على واتساب</a></div>
+  </article>`).join("") : `<div class="card empty">لا توجد رسائل</div>`;
+}
+
+/* ================= محتوى Firestore: المقالات والأسئلة والتواصل ================= */
+let articles = {};
+let settings = {};
+let faqDraft = null;
+
+function startContent() {
+  $("imageKeys").innerHTML = (D?.imageKeys ?? []).map((k) => `<option value="${k}">`).join("");
+  unsubs.push(onSnapshot(collection(db, "articles"), (snap) => {
+    articles = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));
+    renderArticles();
+  }, () => toast("تعذّر تحميل المقالات", true)));
+  unsubs.push(onSnapshot(doc(db, "settings", "app"), (snap) => {
+    settings = snap.exists() ? snap.data() : {};
+    if (faqDraft === null) renderFaq();
+    fillContact();
+  }, () => toast("تعذّر تحميل الإعدادات", true)));
+}
+
+/* ----- المقالات ----- */
+function renderArticles() {
+  const ids = Object.keys(articles).sort((a, b) => String(articles[b].date ?? "").localeCompare(String(articles[a].date ?? "")));
+  $("importArticles").classList.toggle("hidden", ids.length > 0 || !D?.articles?.length);
+  $("list-articles").innerHTML = ids.length ? ids.map((id) => {
+    const a = articles[id];
+    return `<article class="card"><div class="item-head">
+      <div><div class="item-title">${esc(a.title)}</div><div class="muted ltr" style="text-align:right">/blog/${esc(id)} · ${esc(a.date ?? "")}</div></div>
+      <div class="row">${a.hidden ? '<span class="badge off">مخفي</span>' : '<span class="badge ok">ظاهر</span>'}
+        <button class="small" data-edit-article="${esc(id)}">تعديل</button>
+        <button class="small danger" data-del-article="${esc(id)}">حذف</button></div>
+    </div><p class="muted" style="margin:6px 0 0">${esc(a.excerpt ?? "")}</p></article>`;
+  }).join("") : `<div class="card empty">لا توجد مقالات في Firestore؛ يعرض الموقع المقالات الافتراضية الثلاث.</div>`;
+}
+
+let editingSlug = null;
+function openArticle(slug) {
+  editingSlug = slug;
+  const a = slug ? articles[slug] : { title: "", excerpt: "", image: "care", date: new Date().toISOString().slice(0, 10), readMinutes: 4, body: [], hidden: false };
+  $("articleTitle").textContent = slug ? "تعديل مقال" : "مقال جديد";
+  $("a_slug").value = slug ?? ""; $("a_slug").disabled = !!slug;
+  $("a_title").value = a.title ?? ""; $("a_excerpt").value = a.excerpt ?? ""; $("a_image").value = a.image ?? "";
+  $("a_date").value = a.date ?? ""; $("a_read").value = a.readMinutes ?? 4;
+  $("a_body").value = Array.isArray(a.body) ? a.body.join("\n") : String(a.body ?? "");
+  $("a_hidden").checked = !!a.hidden;
+  $("articleDialog").showModal();
+}
+$("addArticle").addEventListener("click", () => openArticle(null));
+$("articleCancel").addEventListener("click", () => $("articleDialog").close());
+$("list-articles").addEventListener("click", async (e) => {
+  const ed = e.target.closest("[data-edit-article]"); if (ed) return openArticle(ed.dataset.editArticle);
+  const del = e.target.closest("[data-del-article]");
+  if (del && confirm("حذف المقال نهائياً؟")) {
+    try { await deleteDoc(doc(db, "articles", del.dataset.delArticle)); toast("تم الحذف"); } catch { toast("تعذّر الحذف", true); }
+  }
 });
-$("resetSections").addEventListener("click", () => { sectionsDraft = DEF.homeSections.map((d) => ({ ...d })); drawSections(); toast("اضغط «حفظ الأقسام» للتأكيد"); });
-$("saveSections").addEventListener("click", () => {
-  const homeSections = sectionsDraft.map((s, i) => ({ key: s.key, label: s.label, visible: !!s.visible, order: i + 1 }));
-  run(() => setDoc(doc(db, "settings", "site"), { homeSections, updatedAt: serverTimestamp() }, { merge: true }), "تم حفظ الأقسام");
+$("articleForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const slug = editingSlug ?? $("a_slug").value.trim();
+  if (!/^[a-z0-9-]{3,80}$/.test(slug)) return toast("المعرّف: أحرف إنجليزية صغيرة وأرقام وشرطات فقط", true);
+  if (!editingSlug && articles[slug]) return toast("يوجد مقال بهذا المعرّف", true);
+  const image = $("a_image").value.trim();
+  if (image && !(D?.imageKeys ?? []).includes(image) && !safeUrl(image)) return toast("الصورة: اختر اسماً من القائمة أو رابطاً يبدأ بـ https://", true);
+  const body = $("a_body").value.split("\n").map((s) => s.trim()).filter(Boolean);
+  if (!$("a_title").value.trim() || !body.length) return toast("العنوان والنص مطلوبان", true);
+  const data = {
+    title: $("a_title").value.trim(), excerpt: $("a_excerpt").value.trim(), image: image || "care",
+    date: $("a_date").value || new Date().toISOString().slice(0, 10),
+    readMinutes: Math.max(1, Math.min(60, Number($("a_read").value) || 4)), body, hidden: $("a_hidden").checked, updatedAt: serverTimestamp(),
+  };
+  try { await setDoc(doc(db, "articles", slug), data); $("articleDialog").close(); toast("تم حفظ المقال"); }
+  catch { toast("تعذّر الحفظ (تحقق من الصلاحيات)", true); }
+});
+$("importArticles").addEventListener("click", async () => {
+  try {
+    for (const a of D.articles) { const { slug, ...rest } = a; await setDoc(doc(db, "articles", slug), { ...rest, hidden: false, updatedAt: serverTimestamp() }); }
+    toast("تم استيراد المقالات");
+  } catch { toast("تعذّر الاستيراد", true); }
+});
+
+/* ----- الأسئلة الشائعة ----- */
+function currentFaq() { return faqDraft ?? (Array.isArray(settings.faq) && settings.faq.length ? settings.faq : D?.faq ?? []); }
+function renderFaq() {
+  const list = currentFaq();
+  $("list-faq").innerHTML = list.map((f, i) => `<div class="faq-row" data-i="${i}">
+    <label>السؤال ${i + 1}</label><input data-f="q" value="${esc(f.q)}" maxlength="300">
+    <label>الجواب</label><textarea data-f="a" maxlength="3000">${esc(f.a)}</textarea>
+    <div class="row" style="margin-top:6px"><button type="button" class="small" data-mv="-1">▲</button><button type="button" class="small" data-mv="1">▼</button>
+      <button type="button" class="small danger" data-rm>حذف</button></div></div>`).join("") || `<div class="empty">لا توجد أسئلة</div>`;
+}
+function readFaq() { return [...document.querySelectorAll("#list-faq .faq-row")].map((r) => ({ q: r.querySelector("[data-f=q]").value.trim(), a: r.querySelector("[data-f=a]").value.trim() })); }
+$("list-faq").addEventListener("input", () => { faqDraft = readFaq(); });
+$("list-faq").addEventListener("click", (e) => {
+  const row = e.target.closest(".faq-row"); if (!row) return;
+  const i = Number(row.dataset.i); const list = readFaq();
+  if (e.target.closest("[data-rm]")) list.splice(i, 1);
+  else if (e.target.closest("[data-mv]")) { const j = i + Number(e.target.closest("[data-mv]").dataset.mv); if (j < 0 || j >= list.length) return; [list[i], list[j]] = [list[j], list[i]]; }
+  else return;
+  faqDraft = list; renderFaq();
+});
+$("addFaq").addEventListener("click", () => { faqDraft = [...readFaq(), { q: "", a: "" }]; renderFaq(); });
+$("saveFaq").addEventListener("click", async () => {
+  const list = readFaq();
+  if (list.some((f) => !f.q || !f.a)) return toast("أكمل السؤال والجواب في كل عنصر أو احذفه", true);
+  try { await setDoc(doc(db, "settings", "app"), { faq: list, updatedAt: serverTimestamp() }, { merge: true }); faqDraft = null; toast("تم حفظ الأسئلة"); }
+  catch { toast("تعذّر الحفظ", true); }
+});
+
+/* ----- التواصل ----- */
+const CONTACT_FIELDS = ["phone", "whatsapp", "email", "hours", "address", "androidUrl", "iosUrl", "instagram", "facebook"];
+let contactDirty = false;
+$("contactForm").addEventListener("input", () => { contactDirty = true; });
+function fillContact() {
+  if (contactDirty) return;
+  const c = { ...(D?.contact ?? {}), ...(settings.contact ?? {}) };
+  CONTACT_FIELDS.forEach((k) => ($("c_" + k).value = c[k] ?? ""));
+  $("c_areas").value = (Array.isArray(c.areas) ? c.areas : []).join("\n");
+}
+$("contactForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const c = Object.fromEntries(CONTACT_FIELDS.map((k) => [k, $("c_" + k).value.trim()]));
+  for (const k of ["phone", "whatsapp"]) {
+    if (c[k] && !normPhone(c[k])) return toast("رقم غير صحيح: اكتب رقم جوال عراقي مثل 07701234567", true);
+    if (c[k]) c[k] = "0" + normPhone(c[k]).slice(3);
+  }
+  if (c.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) return toast("البريد الإلكتروني غير صحيح", true);
+  for (const k of ["androidUrl", "iosUrl", "instagram", "facebook"]) if (c[k] && !safeUrl(c[k])) return toast("الروابط يجب أن تبدأ بـ https://", true);
+  c.areas = $("c_areas").value.split("\n").map((s) => s.trim()).filter(Boolean);
+  try {
+    await setDoc(doc(db, "settings", "app"), { contact: c, updatedAt: serverTimestamp() }, { merge: true });
+    contactDirty = false; toast("تم حفظ بيانات التواصل");
+  } catch { toast("تعذّر الحفظ", true); }
 });
 </script>
 </body>
