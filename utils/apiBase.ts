@@ -1,6 +1,6 @@
 // منطق خالص لاختيار عنوان الخادم (بلا react-native حتى يُختبر في Node)
 /** عنوان خادم الحجز المنشور (EAS Hosting) */
-export const PRODUCTION_API_URL = 'https://wateen.expo.app';
+export const PRODUCTION_API_URL = 'https://nabd-plus.expo.app';
 
 /**
  * عنوان الخادم (مسارات API في EAS Hosting). على الويب يكفي "same-origin" لأن الموقع والـ API في نفس النشر.

@@ -107,6 +107,9 @@ export interface Store {
   insertMessage(row: MessageRow): Promise<void>;
   listMessages(limit: number): Promise<MessageRow[]>;
   countMessagesSince(deviceId: string, sinceIso: string): Promise<number>;
+
+  /** حذف كل بيانات صاحب رقم (حق الحذف في سياسة الخصوصية): الطلبات والملف وطلبات الانضمام والرسائل والرموز */
+  deleteUserData(phone: string): Promise<{ orders: number; applications: number; messages: number }>;
 }
 
 const byNewest = <T extends { createdAt: string }>(a: T, b: T) => (a.createdAt < b.createdAt ? 1 : -1);
@@ -200,6 +203,18 @@ export class MemoryStore implements Store {
   }
   async countMessagesSince(deviceId: string, sinceIso: string) {
     return this.messages.filter((m) => m.deviceId === deviceId && m.createdAt >= sinceIso).length;
+  }
+
+  async deleteUserData(phone: string) {
+    let orders = 0;
+    let applications = 0;
+    for (const [id, o] of this.orders) if (o.phone === phone) (this.orders.delete(id), orders++);
+    for (const [id, a] of this.applications) if (a.phone === phone) (this.applications.delete(id), applications++);
+    const before = this.messages.length;
+    this.messages = this.messages.filter((m) => m.phone !== phone);
+    this.users.delete(phone);
+    this.otps.delete(phone);
+    return { orders, applications, messages: before - this.messages.length };
   }
 }
 
@@ -366,6 +381,21 @@ export class LibsqlStore implements Store {
   }
   countMessagesSince(deviceId: string, sinceIso: string) {
     return this.count('SELECT COUNT(*) AS n FROM messages WHERE device_id = ? AND created_at >= ?', [deviceId, sinceIso]);
+  }
+
+  async deleteUserData(phone: string) {
+    await this.init();
+    const rs = await this.db.batch(
+      [
+        { sql: 'DELETE FROM orders WHERE phone = ?', args: [phone] },
+        { sql: "DELETE FROM applications WHERE json_extract(data, '$.phone') = ?", args: [phone] },
+        { sql: "DELETE FROM messages WHERE json_extract(data, '$.phone') = ?", args: [phone] },
+        { sql: 'DELETE FROM users WHERE phone = ?', args: [phone] },
+        { sql: 'DELETE FROM otp_codes WHERE phone = ?', args: [phone] },
+      ],
+      'write',
+    );
+    return { orders: rs[0].rowsAffected, applications: rs[1].rowsAffected, messages: rs[2].rowsAffected };
   }
 }
 

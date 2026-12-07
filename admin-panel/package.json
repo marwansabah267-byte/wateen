@@ -5,6 +5,6 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node tests/panel.test.cjs",
-    "deploy": "npm run build && npx firebase-tools deploy --only hosting,firestore"
+    "deploy": "npm run build && npx firebase-tools deploy --only hosting,firestore:rules"
   }
 }

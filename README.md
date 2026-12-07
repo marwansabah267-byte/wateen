@@ -34,7 +34,7 @@ npm test                         # التسعير، تحقق الخادم، مس
 
 ## الخادم (Expo API Routes على EAS Hosting)
 
-النسخة المنشورة: https://wateen.expo.app (مشروع Expo: `@marwanabah267/wateen`).
+النسخة المنشورة: https://nabd-plus.expo.app (مشروع Expo: `@marwanabah267/wateen`).
 
 الخادم جزء من المشروع نفسه: `app/api/*+api.ts` (مسارات رفيعة) و`server/` (المنطق). يُنشر مع نسخة الويب إلى EAS Hosting.
 

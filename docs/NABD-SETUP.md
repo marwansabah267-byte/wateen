@@ -1,5 +1,13 @@
 # نبض+ — دليل التشغيل
 
+## العناوين
+- الموقع والخادم: https://nabd-plus.expo.app
+- لوحة الإدارة: https://nabd-plus-iq.web.app (العنوان القديم wateen-app-iq.web.app يحوّل إليها تلقائياً)
+
+## الوصول إلى بيانات المستخدمين
+من لوحة الإدارة ← «المستخدمون»: البحث، و«الملف الكامل» لكل مستخدم (طلباته وعناوينه ومواقعه وطلبات انضمامه ورسائله)،
+وتنزيل نسخة من بياناته (JSON) عند طلبه، وحذف كل بياناته نهائياً عند طلبه، وتنزيل جدول المستخدمين أو الطلبات كملف Excel (CSV).
+
 ## ما الذي يعمل الآن
 - الموقع والتطبيق (نفس الكود): الرئيسية، الخدمات الثلاث وتفاصيلها، الحجز، حسابي وطلباتي، انضم لفريق نبض، المدونة، تواصل معنا، الخصوصية، الشروط.
 - الخادم (EAS Hosting + Turso): الطلبات، المستخدمون، طلبات الانضمام، الرسائل، رموز واتساب.
@@ -23,7 +31,7 @@
 # الموقع والخادم
 EXPO_PUBLIC_API_URL=same-origin npx expo export -p web && npx eas-cli@latest deploy --prod --environment production
 # لوحة الإدارة وقواعد Firestore
-cd admin-panel && npm run build && npx firebase-tools deploy --only hosting,firestore:rules --project wateen-app-iq
+cd admin-panel && npm run build && npm run deploy -- --project wateen-app-iq
 ```
 - القيم الافتراضية للوحة تُولَّد من التطبيق: `npm run panel:defaults`.
 - التطبيق على الجوال يحتاج **بناءً جديداً** (تغيّر الاسم والأيقونة والشاشات وأُزيلت صلاحية التقويم)، ثم رفعه للمتاجر.

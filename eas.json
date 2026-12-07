@@ -15,7 +15,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://wateen.expo.app"
+        "EXPO_PUBLIC_API_URL": "https://nabd-plus.expo.app"
       },
       "autoIncrement": true,
       "channel": "preview"
@@ -23,7 +23,7 @@
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://wateen.expo.app"
+        "EXPO_PUBLIC_API_URL": "https://nabd-plus.expo.app"
       },
       "channel": "production"
     }

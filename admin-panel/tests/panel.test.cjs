@@ -24,12 +24,13 @@ const posted = [];
     r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(S, 'stubs', { app: 'app.js', auth: 'auth.js', firestore: 'fs.js' }[f])) }); });
   await p.route('https://nabd.test/', r => r.fulfill({ contentType: 'text/html', body: html }));
   await p.route('https://nabd.test/nabd-defaults.json', r => r.fulfill({ contentType: 'application/json', body: fs.readFileSync(path.join(ROOT, 'public/nabd-defaults.json')) }));
-  await p.route('https://wateen.expo.app/api/admin/**', async (r) => {
+  await p.route('https://nabd-plus.expo.app/api/admin/**', async (r) => {
     const req = r.request(); const auth = req.headers()['authorization'];
     if (auth !== 'Bearer test-id-token') return r.fulfill({ status: 403, contentType: 'application/json', body: '{"message":"غير مصرّح"}' });
     const url = new URL(req.url());
     if (url.pathname === '/api/admin/overview') return r.fulfill({ contentType: 'application/json', body: JSON.stringify(server) });
     const body = JSON.parse(req.postData()); posted.push([url.pathname, body]);
+    if (url.pathname === '/api/admin/users') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, deleted: { orders: 1, applications: 0, messages: 0 } }) });
     if (url.pathname === '/api/admin/orders') { const o = { ...server.orders[0], status: body.status, adminNote: body.adminNote }; return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ order: o }) }); }
     const a = { ...server.applications[0], status: body.status, adminNote: body.adminNote }; return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ application: a }) });
   });
@@ -50,7 +51,14 @@ const posted = [];
 
   // المستخدمون ← طلباتهم
   await p.click('[data-tab=users]'); ok('users table', (await p.textContent('#list-users')).includes('0770 123 4567'));
-  await p.click('[data-user-orders]'); ok('user orders', (await p.inputValue('#orderSearch')) === '07701234567' && (await p.$$('[data-order]')).length === 1);
+  await p.click('#list-users [data-user]'); await p.waitForSelector('#userDialog[open]');
+  ok('user profile', (await p.textContent('#u_body')).includes('قرب الجامع') && !(await p.evaluate(() => window.__xss)));
+  const dl = p.waitForEvent('download'); await p.click('#u_export'); const f = await (await dl).path();
+  const exp = JSON.parse(fs.readFileSync(f, 'utf8')); ok('user export', exp.orders.length === 1 && exp.user.phone === '9647701234567');
+  await p.click('#u_close');
+  const dl2 = p.waitForEvent('download'); await p.click('#exportOrders'); const c2 = fs.readFileSync(await (await dl2).path(), 'utf8');
+  ok('orders csv', c2.startsWith('\ufeff') && c2.includes('NB-AAAAAA') && c2.includes('"\'<img') === false && c2.split('\r\n').length === 2);
+  await p.fill('#userSearch', 'لا أحد'); ok('user search', (await p.textContent('#list-users')).includes('لا نتائج')); await p.fill('#userSearch', '');
 
   // طلبات الانضمام: رابط غير آمن لا يظهر
   await p.click('[data-tab=applications]');
@@ -58,6 +66,8 @@ const posted = [];
   await p.selectOption('[data-app] [data-f=status]', 'accepted'); await p.click('[data-save-app]'); await p.waitForTimeout(150);
   ok('update application', posted[1]?.[0] === '/api/admin/applications' && posted[1][1].status === 'accepted');
 
+  await p.click('[data-tab=users]'); await p.click('#list-users [data-user]'); await p.click('#u_delete'); await p.waitForTimeout(150);
+  ok('delete user', posted.some(([u, b]) => u === '/api/admin/users' && b.phone === '9647701234567' && b.action === 'delete') && (await p.$$('#list-users [data-user]')).length === 0);
   await p.click('[data-tab=messages]'); ok('messages', (await p.textContent('#list-messages')).includes('استفسار عن الأسعار'));
 
   // المقالات: استيراد ثم تعديل ثم إضافة

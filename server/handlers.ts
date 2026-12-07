@@ -4,7 +4,7 @@ import { adminFromRequest, type AdminDeps } from './adminAuth';
 import { OTP_MAX_ATTEMPTS, OTP_MAX_SENDS, OTP_TTL_MS, OTP_WINDOW_MS, newCode, sendWhatsAppCode, whatsappConfig, type Sender } from './otp';
 import { getStore, type OrderRow, type Store } from './store';
 import { ValidationError, newReference, parseApplication, parseMessage, parseOrder, requirePhone } from './validate';
-import { SERVICES, isApplicationStatus, isOrderStatus } from '../data/nabd';
+import { SERVICES, isApplicationStatus, isOrderStatus, normalizeIraqiPhone } from '../data/nabd';
 
 export interface Deps {
   store: Store;
@@ -289,6 +289,17 @@ export function adminUpdateApplication(req: Request, d: Deps) {
     if (b.adminNote !== undefined) patch.adminNote = typeof b.adminNote === 'string' ? b.adminNote.trim().slice(0, 1000) || null : null;
     const row = await d.store.updateApplication(b.id, patch);
     return row ? json({ application: row }) : json({ error: 'not_found', message: 'الطلب غير موجود' }, 404);
+  });
+}
+
+// POST /api/admin/users {phone, action: 'delete'} — حذف كل بيانات المستخدم بطلبه
+export function adminUserAction(req: Request, d: Deps) {
+  return asAdmin(req, d, async () => {
+    const b = await body(req);
+    const phone = typeof b?.phone === 'string' ? normalizeIraqiPhone(b.phone) : null;
+    if (!phone || b.action !== 'delete') return BAD();
+    const deleted = await d.store.deleteUserData(phone);
+    return json({ ok: true, phone, deleted });
   });
 }
 

@@ -51,7 +51,12 @@
       "output": "server"
     },
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "asyncRoutes": false
+        }
+      ],
       "expo-font",
       [
         "expo-splash-screen",
@@ -87,11 +92,6 @@
     "extra": {
       "supportsRTL": true,
       "forcesRTL": true,
-      "router": {
-        "asyncRoutes": {
-          "web": true
-        }
-      },
       "eas": {
         "projectId": "4cb38cdd-bbf5-4802-b850-fb6528558209"
       }

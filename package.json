@@ -60,8 +60,8 @@
     "test": "tsx --test tests/*.test.ts",
     "serve": "expo export -p web && expo serve",
     "deploy": "EXPO_PUBLIC_API_URL=same-origin expo export -p web && npx eas-cli@latest deploy --prod --environment production",
-    "update:preview": "EXPO_PUBLIC_API_URL=https://wateen.expo.app npx eas-cli@latest update --channel preview --environment preview",
-    "update:production": "EXPO_PUBLIC_API_URL=https://wateen.expo.app npx eas-cli@latest update --channel production --environment production",
+    "update:preview": "EXPO_PUBLIC_API_URL=https://nabd-plus.expo.app npx eas-cli@latest update --channel preview --environment preview",
+    "update:production": "EXPO_PUBLIC_API_URL=https://nabd-plus.expo.app npx eas-cli@latest update --channel production --environment production",
     "build:preview": "npx eas-cli@latest build --profile preview --platform android",
     "build:production": "npx eas-cli@latest build --profile production --platform all",
     "doctor": "npx expo-doctor@latest"

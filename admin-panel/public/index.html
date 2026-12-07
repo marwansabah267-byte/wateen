@@ -132,6 +132,11 @@
     </section>
 
     <section data-panel="users" class="hidden">
+      <div class="card row">
+        <input id="userSearch" class="grow" placeholder="بحث بالاسم أو الهاتف" aria-label="بحث في المستخدمين">
+        <button class="small" id="exportUsers">تنزيل المستخدمين (Excel CSV)</button>
+        <button class="small" id="exportOrders">تنزيل الطلبات (Excel CSV)</button>
+      </div>
       <div class="table-wrap"><table><thead><tr><th>الهاتف</th><th>الاسم</th><th>مؤكَّد</th><th>الطلبات</th><th>أول طلب</th><th>آخر طلب</th><th></th></tr></thead><tbody id="list-users"></tbody></table></div>
     </section>
 
@@ -185,6 +190,18 @@
   </section>
 </main>
 
+<dialog id="userDialog">
+  <div style="padding:18px">
+    <div class="item-head"><h2 id="u_title" style="margin:0">ملف المستخدم</h2><button class="small" id="u_close">إغلاق</button></div>
+    <div id="u_body"></div>
+    <div class="row" style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px">
+      <button class="small" id="u_export">تنزيل نسخة من بياناته (JSON)</button>
+      <button class="small danger" id="u_delete">حذف كل بياناته</button>
+    </div>
+    <p class="muted" style="margin:8px 0 0">وفق سياسة الخصوصية: للمستخدم أن يطلب نسخة من بياناته أو حذفها. الحذف نهائي ولا يمكن التراجع عنه.</p>
+  </div>
+</dialog>
+
 <dialog id="articleDialog">
   <form id="articleForm" method="dialog">
     <h2 id="articleTitle">مقال</h2>
@@ -226,7 +243,7 @@ const firebaseConfig = {
   appId: "1:552755632270:web:fd93b7387f39d1c25f11df",
 };
 /** خادم نبض+ (الطلبات والمستخدمون وطلبات الانضمام). ثابت عمداً: رمز الدخول لا يُرسل لأي عنوان آخر */
-const API = "https://wateen.expo.app";
+const API = "https://nabd-plus.expo.app";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -363,7 +380,7 @@ function renderOrders() {
           <span class="badge ${o.phoneVerified ? "ok" : "off"}">${o.phoneVerified ? "رقم مؤكَّد" : "غير مؤكَّد"}</span></div>
       </div>
       <dl class="kv">
-        <dt>الهاتف</dt><dd><a class="ltr" href="tel:+${esc(o.phone)}">${esc(showPhone(o.phone))}</a> · <a target="_blank" rel="noopener" href="${waLink(o.phone, `مرحباً، نتواصل معك من نبض+ بخصوص طلبك ${o.id}`)}">واتساب</a></dd>
+        <dt>الهاتف</dt><dd><a class="ltr" href="tel:+${esc(o.phone)}">${esc(showPhone(o.phone))}</a> · <a target="_blank" rel="noopener" href="${waLink(o.phone, `مرحباً، نتواصل معك من نبض+ بخصوص طلبك ${o.id}`)}">واتساب</a> · <button class="small" data-user="${esc(o.phone)}">ملف المستخدم</button></dd>
         <dt>العنوان</dt><dd>${esc(o.area)}\n${esc(o.addressDesc)}</dd>
         <dt>الموقع</dt><dd>${map}</dd>
         ${o.items?.length ? `<dt>المطلوب</dt><dd>${o.items.map(esc).join("، ")}</dd>` : ""}
@@ -391,19 +408,89 @@ $("list-orders").addEventListener("click", async (e) => {
 });
 
 /* ----- المستخدمون ----- */
+const userMatch = (u, q) => { const qp = normPhone(q); return !q || (u.name ?? "").includes(q) || u.phone.includes(q) || (qp && u.phone === qp); };
 function renderUsers() {
-  $("list-users").innerHTML = S.users.length ? S.users.map((u) => `<tr>
+  const q = $("userSearch").value.trim();
+  const list = S.users.filter((u) => userMatch(u, q));
+  $("list-users").innerHTML = list.length ? list.map((u) => `<tr>
     <td class="ltr" style="text-align:right">${esc(showPhone(u.phone))}</td><td>${esc(u.name)}</td>
     <td>${u.verified ? '<span class="badge ok">نعم</span>' : '<span class="badge off">لا</span>'}</td>
     <td>${Number(u.ordersCount) || 0}</td><td>${esc(when(u.firstSeen))}</td><td>${esc(when(u.lastSeen))}</td>
-    <td><button class="small" data-user-orders="${esc(u.phone)}">الطلبات</button> <a target="_blank" rel="noopener" href="${waLink(u.phone)}">واتساب</a></td></tr>`).join("")
-    : `<tr><td colspan="7" class="empty">لا يوجد مستخدمون بعد</td></tr>`;
+    <td><button class="small primary" data-user="${esc(u.phone)}">الملف الكامل</button> <a target="_blank" rel="noopener" href="${waLink(u.phone)}">واتساب</a></td></tr>`).join("")
+    : `<tr><td colspan="7" class="empty">${S.users.length ? "لا نتائج" : "لا يوجد مستخدمون بعد"}</td></tr>`;
 }
-$("list-users").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-user-orders]"); if (!b) return;
-  $("orderSearch").value = showPhone(b.dataset.userOrders).replace(/\s/g, ""); $("orderFilter").value = "";
-  document.querySelector('#tabs [data-tab="orders"]').click(); renderOrders();
+$("userSearch").addEventListener("input", renderUsers);
+
+/** كل ما نحتفظ به عن صاحب رقم: ملفه وطلباته وطلبات انضمامه ورسائله */
+function userData(phone) {
+  return {
+    user: S.users.find((u) => u.phone === phone) ?? { phone },
+    orders: S.orders.filter((o) => o.phone === phone),
+    applications: S.applications.filter((a) => a.phone === phone),
+    messages: S.messages.filter((m) => m.phone === phone),
+  };
+}
+let openUser = null;
+function showUser(phone) {
+  openUser = phone;
+  const d = userData(phone);
+  $("u_title").textContent = `${d.user.name ?? "مستخدم"} — ${showPhone(phone)}`;
+  const gender = { any: "لا يهم", f: "أنثى", m: "ذكر" };
+  $("u_body").innerHTML = `
+    <dl class="kv">
+      <dt>الهاتف</dt><dd><a class="ltr" href="tel:+${esc(phone)}">${esc(showPhone(phone))}</a> · <a target="_blank" rel="noopener" href="${waLink(phone)}">واتساب</a></dd>
+      <dt>الاسم</dt><dd>${esc(d.user.name ?? "")}</dd>
+      <dt>الرقم مؤكَّد</dt><dd>${d.user.verified ? "نعم" : "لا"}</dd>
+      <dt>أول ظهور</dt><dd>${esc(when(d.user.firstSeen))}</dd>
+      <dt>آخر ظهور</dt><dd>${esc(when(d.user.lastSeen))}</dd>
+    </dl>
+    <h2>الطلبات (${d.orders.length})</h2>
+    ${d.orders.map((o) => `<div class="faq-row"><b>${esc(D?.services?.[o.service] ?? o.service)}</b> <span class="badge ${esc(o.status)}">${esc(D?.orderStatus?.[o.status] ?? o.status)}</span>
+      <div class="muted ltr" style="text-align:right">${esc(o.id)} · ${esc(when(o.createdAt))}</div>
+      <dl class="kv"><dt>المريض</dt><dd>${esc(o.patientName)}</dd><dt>العنوان</dt><dd>${esc(o.area)}\n${esc(o.addressDesc)}</dd>
+      ${Number.isFinite(o.lat) ? `<dt>الموقع</dt><dd><a target="_blank" rel="noopener" href="https://maps.google.com/?q=${Number(o.lat).toFixed(6)},${Number(o.lng).toFixed(6)}">الخريطة</a></dd>` : ""}
+      ${o.items?.length ? `<dt>المطلوب</dt><dd>${o.items.map(esc).join("، ")}</dd>` : ""}
+      <dt>جنس الكادر</dt><dd>${esc(gender[o.preferredGender] ?? "")}</dd>
+      ${o.notes ? `<dt>ملاحظات العميل</dt><dd>${esc(o.notes)}</dd>` : ""}${o.adminNote ? `<dt>ملاحظة داخلية</dt><dd>${esc(o.adminNote)}</dd>` : ""}</dl></div>`).join("") || '<p class="muted">لا توجد طلبات</p>'}
+    ${d.applications.length ? `<h2>طلبات الانضمام (${d.applications.length})</h2>` + d.applications.map((a) => `<div class="faq-row">${esc(a.fullName)} — ${esc(a.specialty)} <span class="badge ${esc(a.status)}">${esc(D?.applicationStatus?.[a.status] ?? a.status)}</span></div>`).join("") : ""}
+    ${d.messages.length ? `<h2>الرسائل (${d.messages.length})</h2>` + d.messages.map((m) => `<div class="faq-row"><div class="muted">${esc(when(m.createdAt))}</div><div style="white-space:pre-wrap">${esc(m.message)}</div></div>`).join("") : ""}`;
+  $("userDialog").showModal();
+}
+$("list-users").addEventListener("click", (e) => { const b = e.target.closest("[data-user]"); if (b) showUser(b.dataset.user); });
+$("list-orders").addEventListener("click", (e) => { const b = e.target.closest("[data-user]"); if (b) showUser(b.dataset.user); });
+$("u_close").addEventListener("click", () => $("userDialog").close());
+
+function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+/** CSV يفتح في Excel بالعربية (BOM) ويمنع حقن الصيغ في الخلايا */
+function csv(rows) {
+  const cell = (v) => { let s = Array.isArray(v) ? v.join("، ") : String(v ?? ""); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  return "\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\r\n");
+}
+const stamp = () => new Date().toISOString().slice(0, 10);
+$("u_export").addEventListener("click", () => download(`nabd-user-${openUser}-${stamp()}.json`, JSON.stringify(userData(openUser), null, 2), "application/json"));
+$("u_delete").addEventListener("click", async () => {
+  const phone = openUser;
+  if (!confirm(`حذف كل بيانات ${showPhone(phone)} نهائياً (الطلبات والملف وطلبات الانضمام والرسائل)؟`)) return;
+  try {
+    const r = await api("/api/admin/users", { phone, action: "delete" });
+    S.orders = S.orders.filter((o) => o.phone !== phone); S.users = S.users.filter((u) => u.phone !== phone);
+    S.applications = S.applications.filter((a) => a.phone !== phone); S.messages = S.messages.filter((m) => m.phone !== phone);
+    $("userDialog").close(); renderAll(); toast(`تم الحذف: ${r.deleted.orders} طلب`);
+  } catch (err) { toast(err.message, true); }
 });
+$("exportUsers").addEventListener("click", () => download(`nabd-users-${stamp()}.csv`, csv([
+  ["الهاتف", "الاسم", "مؤكَّد", "عدد الطلبات", "أول ظهور", "آخر ظهور"],
+  ...S.users.map((u) => [showPhone(u.phone), u.name, u.verified ? "نعم" : "لا", u.ordersCount, when(u.firstSeen), when(u.lastSeen)]),
+]), "text/csv"));
+$("exportOrders").addEventListener("click", () => download(`nabd-orders-${stamp()}.csv`, csv([
+  ["رقم الطلب", "التاريخ", "الحالة", "الخدمة", "المطلوب", "المريض", "الهاتف", "رقم مؤكَّد", "المنطقة", "وصف العنوان", "خط العرض", "خط الطول", "جنس الكادر", "ملاحظات العميل", "ملاحظة داخلية"],
+  ...S.orders.map((o) => [o.id, when(o.createdAt), D?.orderStatus?.[o.status] ?? o.status, D?.services?.[o.service] ?? o.service, o.items, o.patientName, showPhone(o.phone),
+    o.phoneVerified ? "نعم" : "لا", o.area, o.addressDesc, o.lat ?? "", o.lng ?? "", o.preferredGender, o.notes, o.adminNote]),
+]), "text/csv"));
 
 /* ----- طلبات الانضمام ----- */
 $("appFilter").innerHTML = `<option value="">كل الطلبات</option>` + statusOptions(D?.applicationStatus ?? {}, "");

@@ -6,6 +6,7 @@ import { resetAdminCaches, verifyFirebaseToken } from '../server/adminAuth';
 import {
   adminOverview,
   adminUpdateOrder,
+  adminUserAction,
   createApplication,
   createMessage,
   createOrder,
@@ -258,4 +259,21 @@ test('لوحة الإدارة: مدير فقط، وتحديث حالة الطل�
   const mine = await (await listOrders(req('GET', undefined, token), d)).json();
   assert.equal(mine.orders[0].status, 'confirmed');
   assert.equal('adminNote' in mine.orders[0], false);
+});
+
+test('لوحة الإدارة: حذف بيانات مستخدم بطلبه', async () => {
+  resetAdminCaches();
+  const { sign, claims, fetchMock } = await firebaseFixture();
+  const { d } = deps({}, { admin: { projectId: 'proj', fetch: fetchMock, now: () => NOW.getTime() } });
+  const { token } = await issueSession();
+  await createOrder(req('POST', ORDER, token), d);
+  const admin = await sign(claims());
+
+  assert.equal((await adminUserAction(req('POST', { phone: '07701234567', action: 'delete' }, token), d)).status, 403);
+  assert.equal((await adminUserAction(req('POST', { phone: 'x', action: 'delete' }, admin), d)).status, 400);
+  const r = await (await adminUserAction(req('POST', { phone: '0770 123 4567', action: 'delete' }, admin), d)).json();
+  assert.equal(r.deleted.orders, 1);
+  const ov = await (await adminOverview(req('GET', undefined, admin), d)).json();
+  assert.equal(ov.orders.length, 0);
+  assert.equal(ov.users.length, 0);
 });
