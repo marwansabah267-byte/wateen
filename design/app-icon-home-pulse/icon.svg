@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs>
+  <radialGradient id="bg" cx="50%" cy="28%" r="85%">
+    <stop offset="0" stop-color="#2C2C30"/><stop offset="0.55" stop-color="#121214"/><stop offset="1" stop-color="#050505"/>
+  </radialGradient>
+  <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity="0.07"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D6D6DC"/>
+  </linearGradient>
+  <filter id="lift" x="-20%" y="-20%" width="140%" height="150%">
+    <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity="0.55"/>
+  </filter>
+</defs><rect width="1024" height="1024" fill="url(#bg)"/><rect width="1024" height="512" fill="url(#sheen)"/>
+  <g transform="translate(512 512) scale(0.8) translate(-512 -501.5)" fill="none" stroke="url(#ink)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round" filter="url(#lift)">
+     <path d="M 150 620 L 330 620 L 330 470 L 512 310 L 694 470 L 694 620 L 874 620"/><path d="M 330 620 L 418 620 L 474 452 L 548 724 L 604 620 L 694 620"/></g></svg>
