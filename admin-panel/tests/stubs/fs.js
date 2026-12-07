@@ -9,7 +9,7 @@ const store = window.__store = {
   categories: { doctor: { label: "زيارة طبيب", teaser: "يبدأ من 140,000 د.ع", order: 0, active: true }, lab: { label: "المختبر", order: 1, active: true } },
   cities: { c1: { name: "بغداد", eta: "40–60 دقيقة", districts: ["المنصور"], order: 1, active: true }, c2: { name: "كركوك", districts: [], order: 2, active: false } },
   faq: { f1: { q: "سؤال؟", a: "جواب", order: 1, active: true } },
-  content: { TERMS: { value: ["شرط"] }, TESTIMONIALS: { value: [{ quote: "ممتاز", name: "أ", place: "بغداد", service: "مختبر" }] } },
+  content: { TEAM: { value: [{ id: "pr-marwan", name: "د. مروان", role: "طبيب", category: "doctor", license: "", exp: "", rating: 5, visits: 0, langs: "العربية", gender: "m", image: "" }] }, TERMS: { value: ["شرط"] }, TESTIMONIALS: { value: [{ quote: "ممتاز", name: "أ", place: "بغداد", service: "مختبر" }] } },
 };
 const listeners = [];
 let n = 0;

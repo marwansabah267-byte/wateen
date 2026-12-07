@@ -262,7 +262,8 @@ export interface IconProps extends LucideProps {
 }
 
 export function Icon({ name, size = 20, color = '#0F172A', strokeWidth = 1.9, flip, style, ...rest }: IconProps) {
-  const Cmp = ICONS[name];
+  // اسم غير معروف (مثلاً من لوحة الإدارة) لا يُسقط الشاشة: نعرض أيقونة عامة
+  const Cmp = ICONS[name] ?? ICONS['heart-pulse'];
   return (
     <Cmp
       size={size}

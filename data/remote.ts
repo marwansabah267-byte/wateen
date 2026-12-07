@@ -7,7 +7,7 @@
  */
 import { create } from 'zustand';
 import * as D from './wateenData';
-import type { Category, CategoryId, City, FaqItem, LabTest, Service } from './types';
+import type { Category, CategoryId, City, FaqItem, LabTest, Practitioner, Service } from './types';
 import { setCurrencySymbol } from '@/utils/format';
 import { applyPalette } from '@/constants/theme';
 import { buildPalette, type Palette } from '@/constants/palette';
@@ -150,6 +150,26 @@ function toService(r: Rec): Service | null {
   };
 }
 
+/** طبيب من لوحة الإدارة (content/TEAM): كل حقل بنوعه الصحيح حتى لا تتعطل البطاقة */
+export function toPractitioner(r: Rec, i: number): Practitioner | null {
+  const name = str(r.name).trim();
+  if (!name) return null;
+  const category = str(r.category);
+  return {
+    id: str(r.id) || `pr-${i}`,
+    name,
+    role: str(r.role).trim(),
+    category: (Object.keys(D.CATEGORIES).includes(category) ? category : 'doctor') as CategoryId,
+    license: str(r.license).trim(),
+    exp: str(r.exp).trim(),
+    rating: Math.min(5, Math.max(0, num(r.rating, 0))),
+    visits: Math.max(0, Math.round(num(r.visits, 0))),
+    langs: str(r.langs).trim(),
+    gender: r.gender === 'f' ? 'f' : 'm',
+    image: str(r.image),
+  };
+}
+
 function toLab(r: Rec): LabTest | null {
   const id = str(r.id);
   const base = DEFAULTS.LAB_TESTS.find((t) => t.id === id);
@@ -270,7 +290,13 @@ export function applySnapshot(snap: RemoteSnapshot, source: CatalogState['source
     const content = (snap.content ?? {}) as Rec;
     for (const key of CONTENT_KEYS) {
       const v = content[key];
-      const next = Array.isArray(v) && v.length ? v : CONTENT_DEFAULTS[key];
+      let next = Array.isArray(v) && v.length ? v : CONTENT_DEFAULTS[key];
+      if (key === 'TEAM') {
+        const team = (next as unknown[])
+          .map((r, i) => (r && typeof r === 'object' ? toPractitioner(r as Rec, i) : null))
+          .filter((x): x is Practitioner => x !== null);
+        next = team.length ? team : CONTENT_DEFAULTS.TEAM;
+      }
       CONTENT_ARRAYS[key].splice(0, CONTENT_ARRAYS[key].length, ...clone(next));
     }
 

@@ -120,6 +120,31 @@ const S = __dirname, ROOT = path.join(__dirname, '..'), html = fs.readFileSync(p
   // new collection + new doc
   await p.click('#advNewCollection'); await p.waitForTimeout(150); await p.click('#advNewDoc'); await p.waitForTimeout(150);
   let s2 = await st(); console.log('new collection/doc:', s2.settings.panel?.collections?.includes('offers2') && s2.offers2?.promo ? 'OK' : 'FAIL');
+  // ===== الأطباء (content/TEAM) =====
+  await p.click('[data-tab=team]'); await p.waitForTimeout(100);
+  ok('team listed', (await p.textContent('#list-team')).includes('د. مروان'));
+  await p.click('[data-add=team]');
+  ok('team defaults', (await p.inputValue('#f_langs')) === 'العربية');
+  await p.fill('#f_name', 'د. سارة علي'); await p.fill('#f_role', 'أخصائية أطفال'); await p.selectOption('#f_category', 'doctor'); await p.selectOption('#f_gender', 'f');
+  await p.fill('#f_exp', '7 سنوات'); await p.fill('#f_rating', '4.86');
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  await p.setInputFiles('input[type=file][data-for=f_image]', { name: 'a.png', mimeType: 'image/png', buffer: png }); await p.waitForTimeout(300);
+  await p.click('#formSave'); await p.waitForTimeout(150);
+  s = await st(); let team = s.content.TEAM.value; const sara = team.find(x => x.name === 'د. سارة علي');
+  ok('add doctor', team.length === 2 && sara && sara.gender === 'f' && sara.rating === 4.9 && sara.visits === 0 && sara.license === '' && sara.image.startsWith('data:image') && /^pr-/.test(sara.id) && typeof sara.rating === 'number', JSON.stringify(sara));
+  await p.click(`#list-team [data-act=edit][data-id=${sara.id}]`); await p.fill('#f_license', 'IQ-123'); await p.click('#formSave'); await p.waitForTimeout(150);
+  s = await st(); team = s.content.TEAM.value; ok('edit doctor keeps image', team[1].license === 'IQ-123' && team[1].image.startsWith('data:image'));
+  await p.click('#list-team [data-act=up][data-i="1"]'); await p.waitForTimeout(150);
+  s = await st(); ok('reorder doctors', s.content.TEAM.value[0].name === 'د. سارة علي');
+  await p.click('#list-team [data-act=del][data-id=pr-marwan]'); await p.waitForTimeout(150);
+  s = await st(); ok('delete doctor', s.content.TEAM.value.length === 1);
+  await p.click(`#list-team [data-act=del][data-id=${sara.id}]`); await p.waitForTimeout(150);
+  s = await st(); ok('keep at least one doctor', s.content.TEAM.value.length === 1);
+  ok('no toggle on team', !(await p.$('#list-team [data-act=toggle]')));
+  // أيقونة الخدمة من قائمة أيقونات التطبيق
+  await p.click('[data-tab=services]'); await p.click('[data-add=services]');
+  ok('icon select', (await p.$$eval('#f_icon option', (o) => o.length)) > 100);
+  await p.click('#formCancel');
   await p.click('[data-tab=services]'); 
   await p.click('#list-services [data-act=edit][data-id=s1]'); 
   const real = errs.filter(e => !e.includes('ERR_TUNNEL') && !e.includes('ERR_NAME_NOT_RESOLVED') && !e.includes('Failed to load resource')); console.log('JS errors:', real.length ? real : 'none'); if (real.length) process.exitCode = 1;

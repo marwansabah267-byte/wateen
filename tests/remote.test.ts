@@ -74,3 +74,30 @@ test('ترتيب التخصصات وإخفاؤها ونصوص المحتوى', (
   assert.equal(useCatalog.getState().appName, 'وتين العراق');
   applySnapshot({}, 'bundled');
 });
+
+test('الأطباء من لوحة الإدارة: إضافة فورية وتنقية القيم الناقصة', () => {
+  applySnapshot(
+    {
+      content: {
+        TEAM: [
+          { id: 'pr-sara', name: 'د. سارة علي', role: 'أخصائية أطفال', category: 'doctor', gender: 'f', rating: '4.8', image: 'data:image/png;base64,AA' },
+          { name: 'د. أحمد', rating: 'ممتاز', visits: -3, category: 'unknown' }, // قيم غير صالحة تُصحَّح
+          { role: 'بلا اسم' }, // يُتجاهل
+          'نص عشوائي',
+        ],
+      },
+    },
+    'live',
+  );
+  assert.deepEqual(D.TEAM.map((p) => p.name), ['د. سارة علي', 'د. أحمد']);
+  assert.equal(D.TEAM[0].rating, 4.8);
+  assert.equal(D.TEAM[0].gender, 'f');
+  assert.equal(D.TEAM[1].rating, 0);
+  assert.equal(D.TEAM[1].visits, 0);
+  assert.equal(D.TEAM[1].category, 'doctor');
+  assert.equal(typeof D.TEAM[1].license, 'string');
+  // قائمة كلها تالفة تعيد الافتراضي بدل إفراغ القسم
+  applySnapshot({ content: { TEAM: [{ role: 'x' }] } }, 'live');
+  assert.equal(D.TEAM[0].id, 'pr-marwan');
+  applySnapshot({}, 'bundled');
+});

@@ -55,6 +55,7 @@
   .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
   .item-title { font-weight: 600; }
   .item img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; background: #eee; }
+  .avatar-ph { width: 56px; height: 56px; border-radius: 8px; flex: 0 0 auto; background: #eef2f7; display: flex; align-items: center; justify-content: center; font-size: 24px; }
   .muted { color: var(--muted); font-size: .9rem; }
   .badge { display: inline-block; font-size: .78rem; padding: 1px 8px; border-radius: 999px; background: #e6f4f2; color: var(--primary); margin-inline-start: 4px; }
   .badge.off { background: #f3e3e1; color: var(--danger); }
@@ -168,7 +169,7 @@
     <div data-panel="lists" class="hidden">
       <div class="card">
         <h2>قوائم المحتوى</h2>
-        <div class="help">آراء المرضى، الفريق، الشروط، الإحصائيات وغيرها. القوائم النصية: كل بند في سطر. القوائم المركّبة بصيغة JSON — عدّل القيم بين علامات التنصيص فقط.</div>
+        <div class="help">آراء المرضى، الشروط، الإحصائيات وغيرها. القوائم النصية: كل بند في سطر. القوائم المركّبة بصيغة JSON — عدّل القيم بين علامات التنصيص فقط.</div>
         <div id="contentLists"></div>
       </div>
     </div>
@@ -344,7 +345,7 @@ const LISTS = {
       { key: "badge", label: "شارة (مثال: الأكثر طلباً) — اختياري", type: "text" },
       { key: "desc", label: "الوصف", type: "textarea" },
       { key: "includes", label: "ماذا تشمل (كل بند في سطر)", type: "lines" },
-      { key: "icon", label: "اسم الأيقونة (Lucide، مثل stethoscope)", type: "text", ltr: true },
+      { key: "icon", label: "الأيقونة", type: "icon" },
       { key: "maxAge", label: "أقصى عمر للمريض (اختياري)", type: "number" },
       { key: "minAgeMonths", label: "أدنى عمر بالأشهر (اختياري)", type: "number" },
       { key: "requiresPrescription", label: "تتطلب وصفة طبية", type: "bool" },
@@ -359,6 +360,35 @@ const LISTS = {
         </div>
         <div class="price">${fmtPrice(s.price)}${s.oldPrice ? `<div class="old">${fmtPrice(s.oldPrice)}</div>` : ""}</div>
       </div>`,
+  },
+  team: {
+    tab: "الأطباء والممارسون", one: "طبيب", arrayDoc: "TEAM", noToggle: true,
+    help: "يظهر الأطباء في قسم «الفريق الطبي» بالرئيسية فور الحفظ، دون تحديث التطبيق. الحقول الفارغة لا تظهر للمستخدم.",
+    fields: [
+      { key: "name", label: "الاسم الكامل (مثال: د. مروان صباح أحمد)", type: "text", required: true },
+      { key: "role", label: "التخصص أو المسمى (مثال: طبيب عام، أخصائي باطنية)", type: "text", required: true },
+      { key: "category", label: "القسم", type: "select", options: CATS, required: true },
+      { key: "image", label: "الصورة الشخصية (يُفضّل صورة عمودية واضحة للوجه)", type: "image", maxSide: 520, maxChars: 70000 },
+      { key: "exp", label: "سنوات الخبرة (مثال: 8 سنوات)", type: "text" },
+      { key: "license", label: "رقم الترخيص أو التصنيف المهني", type: "text", ltr: true },
+      { key: "langs", label: "اللغات (مثال: العربية، الإنجليزية)", type: "text", default: "العربية" },
+      { key: "gender", label: "الجنس", type: "select", options: [["m", "ذكر"], ["f", "أنثى"]], required: true },
+      { key: "rating", label: "التقييم من 5 (اختياري، مثال: 4.9)", type: "decimal" },
+      { key: "visits", label: "عدد الزيارات المنجزة (اختياري)", type: "number" },
+    ],
+    // كل الحقول بالنوع الذي يتوقعه التطبيق (النسخ المثبتة لا تتحمل قيماً ناقصة)
+    normalize: (x) => ({
+      id: x.id || "pr-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: String(x.name || "").trim(), role: String(x.role || "").trim(),
+      category: CATS.some(([c]) => c === x.category) ? x.category : "doctor",
+      license: String(x.license || "").trim(), exp: String(x.exp || "").trim(),
+      rating: Math.min(5, Math.max(0, Number(x.rating) || 0)), visits: Math.max(0, Math.round(Number(x.visits) || 0)),
+      langs: String(x.langs || "").trim() || "العربية", gender: x.gender === "f" ? "f" : "m", image: String(x.image || ""),
+    }),
+    render: (p) => `<div class="item-head">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : '<div class="avatar-ph">👤</div>'}<div style="flex:1">
+      <div class="item-title">${esc(p.name)}</div>
+      <div class="muted">${[p.role, optLabel(CATS, p.category), p.exp].filter(Boolean).map(esc).join(" · ")}</div>
+      ${p.image ? "" : '<div class="muted" style="color:#b45309">بلا صورة — أضف صورة ليظهر بشكل أفضل</div>'}</div></div>`,
   },
   labTests: {
     tab: "التحاليل والباقات", one: "تحليل", collection: "labTests",
@@ -394,7 +424,7 @@ const LISTS = {
       { key: "summary", label: "الوصف", type: "textarea" },
       { key: "teaser", label: "نص «يبدأ من» في الرئيسية", type: "text" },
       { key: "image", label: "الصورة", type: "image" },
-      { key: "icon", label: "اسم الأيقونة (Lucide)", type: "text", ltr: true },
+      { key: "icon", label: "الأيقونة", type: "icon" },
       { key: "active", label: "ظاهر في التطبيق", type: "bool", default: true },
     ],
     render: (c) => `<div class="item-head">${c.image ? `<img src="${esc(c.image)}" alt="" loading="lazy">` : ""}<div style="flex:1">
@@ -425,7 +455,7 @@ const LISTS = {
 const cache = {}; // collection -> [{id, ...}]
 
 const TABS = [
-  ["services", "الخدمات والأسعار"], ["labTests", "التحاليل"], ["categories", "التخصصات"], ["cities", "المدن"],
+  ["services", "الخدمات والأسعار"], ["team", "الأطباء"], ["labTests", "التحاليل"], ["categories", "التخصصات"], ["cities", "المدن"],
   ["pricing", "الرسوم والخصومات"], ["hours", "أوقات العمل"], ["contact", "التواصل والترخيص"],
   ["content", "النصوص"], ["lists", "قوائم المحتوى"], ["media", "الصور والوسائط"], ["theme", "المظهر والألوان"],
   ["sections", "أقسام الرئيسية"], ["faq", "الأسئلة الشائعة"], ["advanced", "متقدّم"],
@@ -474,7 +504,7 @@ function buildTabs() {
       <div class="card">
         <div class="item-head"><h2 style="margin:0">${L.tab}</h2>
           ${L.fixed ? "" : `<button class="primary" data-add="${k}">+ ${L.one}</button>`}</div>
-        ${k === "services" ? '<p class="muted" id="currencyNote"></p>' : '<div style="height:10px"></div>'}
+        ${k === "services" ? '<p class="muted" id="currencyNote"></p>' : L.help ? `<p class="muted">${esc(L.help)}</p>` : '<div style="height:10px"></div>'}
         <div id="list-${k}"></div>
       </div>
     </div>`).join("");
@@ -506,8 +536,14 @@ function start() {
   unsubs.push(onSnapshot(collection(db, "content"), (snap) => {
     contentDocs = Object.fromEntries(snap.docs.map((d) => [d.id, d.data().value]));
     renderContentLists();
+    for (const [k, L] of Object.entries(LISTS)) if (L.arrayDoc) {
+      const v = contentDocs[L.arrayDoc];
+      cache[k] = Array.isArray(v) ? v.filter((x) => x && typeof x === "object").map((x) => ({ ...x })) : [];
+      renderList(k);
+    }
   }, (e) => toast(errMsg(e), true)));
   for (const k of Object.keys(LISTS)) {
+    if (LISTS[k].arrayDoc) continue;
     unsubs.push(onSnapshot(collection(db, LISTS[k].collection), (snap) => {
       cache[k] = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(byOrder);
       renderList(k);
@@ -529,7 +565,7 @@ function renderList(k) {
         ${x.a ? `<div class="muted">${esc(x.a)}</div>` : ""}`}
       <div class="row" style="margin-top:10px">
         <button class="small" data-act="edit" data-k="${k}" data-id="${x.id}">تعديل</button>
-        <button class="small" data-act="toggle" data-k="${k}" data-id="${x.id}">${x.active === false ? "إظهار" : "إخفاء"}</button>
+        ${L.noToggle ? "" : `<button class="small" data-act="toggle" data-k="${k}" data-id="${x.id}">${x.active === false ? "إظهار" : "إخفاء"}</button>`}
         <button class="small" data-act="up" data-k="${k}" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="لأعلى">▲</button>
         <button class="small" data-act="down" data-k="${k}" data-i="${i}" ${i === list.length - 1 ? "disabled" : ""} aria-label="لأسفل">▼</button>
         ${L.fixed ? "" : `<button class="small danger" data-act="del" data-k="${k}" data-id="${x.id}">حذف</button>`}
@@ -542,6 +578,18 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest("button[data-act]"); if (!b) return;
   const k = b.dataset.k, L = LISTS[k], list = cache[k] || [];
   const col = L.collection;
+  if (L.arrayDoc && b.dataset.act !== "edit") {
+    let arr = [...list];
+    if (b.dataset.act === "del") {
+      const x = list.find((y) => y.id === b.dataset.id);
+      if (!confirm(`حذف «${x.name}» نهائياً؟`)) return;
+      arr = arr.filter((y) => y.id !== x.id);
+    } else if (b.dataset.act === "up" || b.dataset.act === "down") {
+      const i = +b.dataset.i, j = b.dataset.act === "up" ? i - 1 : i + 1;
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    } else return;
+    return saveArrayList(k, arr, b.dataset.act === "del" ? "تم الحذف" : null);
+  }
   if (b.dataset.act === "edit") return openForm(k, list.find((x) => x.id === b.dataset.id));
   if (b.dataset.act === "toggle") {
     const x = list.find((y) => y.id === b.dataset.id);
@@ -561,6 +609,17 @@ document.addEventListener("click", async (e) => {
   }
 });
 
+// ---------- قوائم محفوظة كمصفوفة في مستند واحد (content/TEAM) ----------
+const MAX_DOC_CHARS = 900000; // حد Firestore للمستند 1MB
+async function saveArrayList(k, arr, okMsg = "تم الحفظ") {
+  const L = LISTS[k];
+  const value = arr.map(L.normalize);
+  if (L.arrayDoc === "TEAM" && !value.length) return toast("يجب أن يبقى طبيب واحد على الأقل", true), false;
+  if (JSON.stringify(value).length > MAX_DOC_CHARS)
+    return toast("حجم الصور كبير جداً لهذا العدد من الأطباء. استخدم صوراً أصغر أو رابط صورة بدل الرفع.", true), false;
+  return run(() => setDoc(doc(db, "content", L.arrayDoc), { value, updatedAt: serverTimestamp() }), okMsg);
+}
+
 // ---------- النموذج العام ----------
 let formCtx = null;
 function fieldInput(f, v) {
@@ -571,6 +630,12 @@ function fieldInput(f, v) {
   let input;
   if (f.type === "textarea") input = `<textarea id="${id}">${esc(v)}</textarea>`;
   else if (f.type === "lines") input = `<textarea id="${id}">${esc((v || []).join("\n"))}</textarea>`;
+  else if (f.type === "decimal") input = `<input id="${id}" type="number" step="any" min="0" max="5" dir="ltr" value="${esc(v)}">`;
+  else if (f.type === "icon") {
+    const names = DEF?.icons || [];
+    if (!names.length) input = `<input id="${id}" dir="ltr" value="${esc(v)}">`;
+    else input = `<select id="${id}"><option value="">— الأيقونة الافتراضية للتخصص —</option>${names.map((n) => `<option value="${n}" ${n === v ? "selected" : ""}>${n}</option>`).join("")}</select>`;
+  }
   else if (f.type === "number") input = `<input id="${id}" type="number" inputmode="numeric" min="0" dir="ltr" value="${esc(v)}" ${f.required ? "required" : ""}>`;
   else if (f.type === "select")
     input = `<select id="${id}" ${f.required ? "required" : ""}>${f.required && v ? "" : '<option value="">— اختر —</option>'}${f.options.map(([o, l]) => `<option value="${o}" ${o === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
@@ -582,7 +647,7 @@ function fieldInput(f, v) {
     input = `<div id="${id}" style="max-height:180px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:4px 10px">` +
       (cache[f.ref] || []).map((o) => `<label class="toggle" style="margin:6px 0"><input type="checkbox" value="${o.id}" ${sel.has(o.id) ? "checked" : ""}> ${esc(o.name)}</label>`).join("") + "</div>";
   } else if (f.type === "image")
-    input = imageInput(id, v);
+    input = imageInput(id, v, f);
   else input = `<input id="${id}" ${f.ltr ? 'dir="ltr"' : ""} value="${esc(v)}" ${f.required ? "required" : ""}>`;
   return `<label for="${id}">${esc(label)}</label>${input}`;
 }
@@ -590,6 +655,7 @@ function readField(f) {
   const el = $("f_" + f.key);
   if (f.type === "bool") return el.checked;
   if (f.type === "number") return el.value === "" ? null : Math.round(Number(el.value));
+  if (f.type === "decimal") return el.value === "" ? null : Math.round(Number(el.value) * 10) / 10;
   if (f.type === "select") return el.value;
   if (f.type === "lines") return el.value.split("\n").map((s) => s.trim()).filter(Boolean);
   if (f.type === "multiref") return [...el.querySelectorAll("input:checked")].map((i) => i.value);
@@ -600,7 +666,7 @@ function openForm(k, item) {
   const L = LISTS[k];
   formCtx = { k, id: item?.id || null };
   $("formTitle").textContent = (item ? "تعديل " : "إضافة ") + L.one;
-  $("formFields").innerHTML = L.fields.map((f) => fieldInput(f, item?.[f.key])).join("") +
+  $("formFields").innerHTML = L.fields.map((f) => fieldInput(f, item ? item[f.key] : f.type === "bool" ? undefined : f.default)).join("") +
     (item ? `<p class="muted" style="margin-top:14px">لتعديل حقول أخرى غير ظاهرة هنا استخدم تبويب «متقدّم».</p>` : "");
   $("formDialog").showModal();
 }
@@ -613,6 +679,15 @@ $("genericForm").addEventListener("submit", async (e) => {
   const missing = L.fields.find((f) => f.required && (Array.isArray(data[f.key]) ? !data[f.key].length : data[f.key] === "" || data[f.key] === null));
   if (missing) return toast(`أكمل الحقل: ${typeof missing.label === "function" ? missing.label() : missing.label}`, true);
   $("formSave").disabled = true;
+  if (L.arrayDoc) {
+    delete data.updatedAt;
+    const list = cache[formCtx.k] || [];
+    const arr = formCtx.id ? list.map((x) => (x.id === formCtx.id ? { ...x, ...data } : x)) : [...list, data];
+    const saved = await saveArrayList(formCtx.k, arr);
+    $("formSave").disabled = false;
+    if (saved) $("formDialog").close();
+    return;
+  }
   const ok = await run(async () => {
     if (formCtx.id) await updateDoc(doc(db, L.collection, formCtx.id), data);
     else {
@@ -725,7 +800,7 @@ $("savePricing").addEventListener("click", () => {
 
 // ================= قوائم المحتوى (content/{الاسم}.value) =================
 const CONTENT_LISTS = [
-  ["TESTIMONIALS", "آراء المرضى", "json"], ["TEAM", "الفريق الطبي", "json"], ["HOW_IT_WORKS", "خطوات «كيف نعمل»", "json"],
+  ["TESTIMONIALS", "آراء المرضى", "json"], ["HOW_IT_WORKS", "خطوات «كيف نعمل»", "json"],
   ["STATS", "الإحصائيات في الرئيسية", "json"], ["TRUST_STRIP", "شريط الثقة", "json"], ["TRUST_CARDS", "بطاقات الثقة (صفحة المزيد)", "json"],
   ["QUICK_SEARCH_TAGS", "كلمات البحث السريع", "json"], ["LAB_HIGHLIGHTS", "مزايا المختبر", "json"],
   ["FEATURED_LAB_IDS", "التحاليل المميزة في صفحة الخدمات (معرّف كل تحليل في سطر)", "lines"],
@@ -920,11 +995,11 @@ const knownTextKeys = () => (DEF?.textGroups || []).flatMap((g) => g.fields.map(
 // ================= رفع الصور =================
 // خطة Firebase المجانية لا تتضمن Storage، لذلك تُضغط الصورة في المتصفح وتُحفظ داخل Firestore.
 const MAX_IMG_CHARS = 280000; // ~210KB لكل صورة
-function imageInput(id, v) {
+function imageInput(id, v, f = {}) {
   const isData = String(v || "").startsWith("data:");
   return `<div class="img-field">
       <input id="${id}" type="url" dir="ltr" value="${isData ? "" : esc(v)}" ${isData ? `data-data="${esc(v)}" placeholder="صورة مرفوعة ✓"` : 'placeholder="https://..."'}>
-      <label class="upl button small">رفع صورة<input type="file" accept="image/*" data-for="${id}"></label>
+      <label class="upl button small">رفع صورة<input type="file" accept="image/*" data-for="${id}" ${f.maxSide ? `data-maxside="${f.maxSide}" data-maxchars="${f.maxChars}"` : ""}></label>
       <button type="button" class="small danger" data-clearimg="${id}">إزالة</button>
     </div>
     <img class="preview-img ${v ? "" : "hidden"}" id="${id}_pv" src="${esc(v)}" alt="">`;
@@ -935,21 +1010,21 @@ function loadImage(file) {
     img.src = URL.createObjectURL(file);
   });
 }
-async function compressImage(file, maxSide = 1200) {
+async function compressImage(file, maxSide = 1200, maxChars = MAX_IMG_CHARS) {
   if (!file.type.startsWith("image/")) throw new Error("الملف ليس صورة");
   const img = await loadImage(file);
   const keepPng = file.type === "image/png" || file.type === "image/svg+xml";
-  for (let side = maxSide; side >= 240; side = Math.round(side * 0.8)) {
+  for (let side = maxSide; side >= 160; side = Math.round(side * 0.8)) {
     const scale = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
     const c = document.createElement("canvas");
     c.width = Math.max(1, Math.round(img.naturalWidth * scale)); c.height = Math.max(1, Math.round(img.naturalHeight * scale));
     const ctx = c.getContext("2d");
     if (!keepPng) { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); }
     ctx.drawImage(img, 0, 0, c.width, c.height);
-    if (keepPng) { const png = c.toDataURL("image/png"); if (png.length <= MAX_IMG_CHARS) return png; }
+    if (keepPng) { const png = c.toDataURL("image/png"); if (png.length <= maxChars) return png; }
     for (const q of [0.85, 0.75, 0.65, 0.55]) {
       const jpg = c.toDataURL("image/jpeg", q);
-      if (jpg.length <= MAX_IMG_CHARS) return jpg;
+      if (jpg.length <= maxChars) return jpg;
     }
   }
   throw new Error("الصورة كبيرة جداً، جرّب صورة أصغر");
@@ -966,7 +1041,9 @@ document.addEventListener("change", async (e) => {
   const file = f.files?.[0]; if (!file) return;
   toast("جارٍ تجهيز الصورة…");
   try {
-    const data = await compressImage(file, f.dataset.for.startsWith("m_logo") ? 600 : 1200);
+    const data = f.dataset.maxside
+      ? await compressImage(file, +f.dataset.maxside, +f.dataset.maxchars)
+      : await compressImage(file, f.dataset.for.startsWith("m_logo") ? 600 : 1200);
     setImageValue(f.dataset.for, data);
     if (f.dataset.autosave) await saveItemImage(f.dataset.autosave, f.dataset.for);
     else toast(`جاهزة (${Math.round(data.length * 0.75 / 1024)}KB) — لا تنسَ الحفظ`);

@@ -1,10 +1,16 @@
 /// <reference types="node" />
 /** يصدّر بيانات التطبيق المضمّنة بصيغة Firestore (لوحة الإدارة) — npm run export:seed -- <ملف الإخراج> */
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import * as D from '../data/wateenData';
 import { CONTENT_KEYS } from '../data/remote';
 import { THEME_DEFAULTS } from '../constants/palette';
 import { HOME_SECTIONS, TEXT_GROUPS } from '../constants/texts';
+
+function iconNames(): string[] {
+  const src = readFileSync('components/ui/Icon.tsx', 'utf8');
+  const body = src.slice(src.indexOf('const ICONS = {'), src.indexOf('};', src.indexOf('const ICONS = {')));
+  return [...body.matchAll(/^\s+'?([a-z0-9-]+)'?:/gm)].map((m) => m[1]);
+}
 
 const out = process.argv[2] ?? 'seed.json';
 const siteOut = process.argv[3];
@@ -33,6 +39,8 @@ if (siteOut) {
     },
     media: { logo: '', cover: '' },
     mediaLabels: { logo: 'الشعار (يظهر أعلى الرئيسية)', cover: 'صورة البانر الرئيسي' },
+    // أسماء الأيقونات المتاحة في التطبيق: اللوحة تعرضها كقائمة اختيار حتى لا يُدخل اسم غير موجود
+    icons: iconNames(),
     homeSections: HOME_SECTIONS.map((s) => ({ key: s.key, label: s.label, visible: true })),
     textGroups: TEXT_GROUPS.map((g) => ({
       title: g.title,
