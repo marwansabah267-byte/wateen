@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs>
+  <radialGradient id="bg" cx="50%" cy="30%" r="80%">
+    <stop offset="0" stop-color="#26262A"/><stop offset="0.6" stop-color="#0E0E10"/><stop offset="1" stop-color="#040404"/>
+  </radialGradient>
+  <linearGradient id="silver" x1="0" y1="0" x2="0.35" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#E9E9EE"/><stop offset="1" stop-color="#B9BAC2"/>
+  </linearGradient>
+  <mask id="carve" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+    <g transform="translate(512 512) scale(1.05) translate(-512 -517)"><path d="M 326 512 L 512 336 L 698 512 L 698 698 L 326 698 Z" fill="#fff" stroke="#fff" stroke-width="64" stroke-linejoin="round"/>
+    <path d="M 100 590 L 412 590 L 468 412 L 550 658 L 598 590 L 924 590" fill="none" stroke="#000" stroke-width="54" stroke-linecap="butt" stroke-linejoin="round"/></g>
+  </mask>
+  <filter id="lift" x="-30%" y="-30%" width="160%" height="170%">
+    <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#000" flood-opacity="0.6"/>
+  </filter>
+</defs><rect width="1024" height="1024" fill="url(#bg)"/><g filter="url(#lift)">
+  <rect width="1024" height="1024" fill="#5E5F66" mask="url(#carve)" transform="translate(0 7)"/>
+  <rect width="1024" height="1024" fill="url(#silver)" mask="url(#carve)"/></g></svg>

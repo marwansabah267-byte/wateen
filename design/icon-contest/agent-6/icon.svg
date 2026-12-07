@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs>
+  <radialGradient id="bg" cx="50%" cy="30%" r="80%">
+    <stop offset="0" stop-color="#2A2A2E"/><stop offset="0.6" stop-color="#111113"/><stop offset="1" stop-color="#050506"/>
+  </radialGradient>
+  <linearGradient id="top" x1="0" y1="0" x2="0.35" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4E4E9"/>
+  </linearGradient>
+  <linearGradient id="bot" x1="0" y1="0" x2="0.3" y2="1">
+    <stop offset="0" stop-color="#B3B3BB"/><stop offset="1" stop-color="#90909A"/>
+  </linearGradient>
+  <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+    <path d="M 512 250 L 760 476 L 760 774 L 264 774 L 264 476 Z" fill="#fff" stroke="#fff" stroke-width="60" stroke-linejoin="round"/>
+    <path d="M 150 610 L 372 610 L 432 420 L 508 742 L 566 610 L 874 610" fill="none" stroke="#000" stroke-width="58" stroke-linejoin="round" stroke-linecap="butt"/>
+  </mask>
+  <mask id="inside" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+    <path d="M 512 250 L 760 476 L 760 774 L 264 774 L 264 476 Z" fill="#fff" stroke="#fff" stroke-width="52" stroke-linejoin="round"/>
+  </mask>
+  <clipPath id="up"><path d="M 100 100 L 100 610 L 150 610 L 372 610 L 432 420 L 508 742 L 566 610 L 874 610 L 924 610 L 924 100 Z"/></clipPath>
+  <filter id="lift" x="-30%" y="-30%" width="160%" height="170%">
+    <feDropShadow dx="0" dy="22" stdDeviation="22" flood-color="#000" flood-opacity="0.6"/>
+  </filter>
+  <filter id="cast" x="-30%" y="-30%" width="160%" height="170%">
+    <feDropShadow dx="0" dy="16" stdDeviation="12" flood-color="#000" flood-opacity="0.55"/>
+  </filter></defs><rect width="1024" height="1024" fill="url(#bg)"/>
+  <g transform="translate(512 512) scale(0.77) translate(-512 -518)" filter="url(#lift)">
+    
+    <g mask="url(#cut)">
+      <path d="M 512 250 L 760 476 L 760 774 L 264 774 L 264 476 Z" fill="url(#bot)" stroke="url(#bot)" stroke-width="60" stroke-linejoin="round"/>
+      <g filter="url(#cast)"><g clip-path="url(#up)">
+        <path d="M 512 250 L 760 476 L 760 774 L 264 774 L 264 476 Z" fill="url(#top)" stroke="url(#top)" stroke-width="60" stroke-linejoin="round"/>
+      </g></g>
+    </g>
+  </g></svg>

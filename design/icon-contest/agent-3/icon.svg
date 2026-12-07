@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs>
+  <radialGradient id="bg" cx="50%" cy="30%" r="80%">
+    <stop offset="0" stop-color="#26231F"/><stop offset="0.5" stop-color="#121110"/><stop offset="1" stop-color="#040404"/>
+  </radialGradient>
+  <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity="0.06"/><stop offset="0.45" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.5" stop-color="#E9E9ED"/><stop offset="0.78" stop-color="#C4C5CC"/><stop offset="1" stop-color="#9FA0A8"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#F7E2A0"/><stop offset="0.45" stop-color="#D9B25A"/><stop offset="1" stop-color="#A8792C"/>
+  </linearGradient>
+  <filter id="lift" x="-25%" y="-25%" width="150%" height="160%">
+    <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000" flood-opacity="0.6"/>
+  </filter>
+</defs><rect width="1024" height="1024" fill="url(#bg)"/><rect width="1024" height="512" fill="url(#sheen)"/>
+  <g transform="translate(512 512) scale(1.0040) translate(-512 -546)" fill="none" stroke-width="60" stroke-linecap="round" stroke-linejoin="round" filter="url(#lift)">
+     <path d="M 300 716 L 300 488 L 512 292 L 724 488 L 724 716" stroke="url(#silver)"/><path d="M 300 716 L 436 716 L 500 486 L 574 800 L 620 716 L 724 716" stroke="url(#gold)"/></g></svg>
