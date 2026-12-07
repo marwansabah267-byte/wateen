@@ -31,7 +31,7 @@ const tf = (s) => `translate(512 512) scale(${s}) translate(${-cx} ${-cy})`;
 
 // تحقق المنطقة الآمنة: أبعد نقطة + نصف السماكة ≤ 0.305×1024
 function maxR(s) { return Math.max(...PTS.map(([x, y]) => Math.hypot(x - cx, y - cy) * s + SW / 2 * s)); }
-const SCALE = 1.04;
+const SCALE = 1.034;
 console.log('bbox', Math.round(bx1 - bx0), 'x', Math.round(by1 - by0), ' maxRadius@', SCALE, '=', maxR(SCALE).toFixed(1), ' limit=', (0.305 * 1024).toFixed(1));
 
 const defs = `<defs>
